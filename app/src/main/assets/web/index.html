@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>MES调机系统</title>
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --primary-light: #764ba2;
+            --bg-color: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border-radius: 16px;
+            --spacing-sm: 8px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --spacing-xl: 32px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            font-size: 14px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--bg-color);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .login-screen {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--spacing-xl);
+            min-height: 100vh;
+            width: 100%;
+        }
+
+        .login-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-xl);
+            width: 100%;
+            max-width: 360px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .login-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-align: center;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .login-subtitle {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            text-align: center;
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .form-group {
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .form-label {
+            display: block;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #334155;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: var(--spacing-md);
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1.14rem;
+            transition: all 0.2s ease;
+            outline: none;
+            background: #f8fafc;
+        }
+
+        .form-input:focus {
+            border-color: var(--primary-color);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-input.error {
+            border-color: #ef4444;
+        }
+
+        .password-container {
+            position: relative;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: var(--spacing-md);
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.42rem;
+            color: var(--text-secondary);
+            transition: transform 0.2s ease;
+        }
+
+        .password-toggle:active {
+            transform: translateY(-50%) scale(0.95);
+        }
+
+        .error-message {
+            color: #ef4444;
+            font-size: 0.92rem;
+            margin-top: 6px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .login-button {
+            width: 100%;
+            padding: calc(var(--spacing-md) + 2px);
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.14rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: var(--spacing-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-button:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .login-button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .loading-spinner {
+            display: none;
+            width: 1.42rem;
+            height: 1.42rem;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        .login-button.loading .btn-text {
+            display: none;
+        }
+
+        .login-button.loading .loading-spinner {
+            display: block;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media screen and (min-width: 320px) and (max-width: 374px) {
+            html {
+                font-size: 13px;
+            }
+            
+            .login-screen {
+                padding: var(--spacing-lg);
+            }
+            
+            .login-card {
+                padding: var(--spacing-lg);
+            }
+            
+            .login-title {
+                font-size: 1.71rem;
+            }
+            
+            .form-input {
+                padding: calc(var(--spacing-md) - 2px) var(--spacing-md);
+                font-size: 1rem;
+            }
+            
+            .login-button {
+                padding: var(--spacing-md);
+                font-size: 1rem;
+            }
+        }
+
+        @media screen and (min-width: 375px) and (max-width: 413px) {
+            html {
+                font-size: 14px;
+            }
+            
+            .login-screen {
+                padding: var(--spacing-xl);
+            }
+            
+            .login-card {
+                padding: var(--spacing-xl);
+            }
+            
+            .login-title {
+                font-size: 1.85rem;
+            }
+        }
+
+        @media screen and (min-width: 414px) and (max-width: 567px) {
+            html {
+                font-size: 15px;
+            }
+            
+            .login-screen {
+                padding: calc(var(--spacing-xl) + 8px);
+            }
+            
+            .login-card {
+                padding: calc(var(--spacing-xl) + 8px);
+                max-width: 380px;
+            }
+        }
+
+        @media screen and (min-width: 568px) and (max-width: 767px) {
+            html {
+                font-size: 16px;
+            }
+            
+            .login-screen {
+                padding: calc(var(--spacing-xl) + 16px);
+            }
+            
+            .login-card {
+                padding: calc(var(--spacing-xl) + 16px);
+                max-width: 400px;
+            }
+        }
+
+        @media screen and (min-width: 768px) {
+            html {
+                font-size: 16px;
+            }
+            
+            body {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                max-width: 480px;
+                margin: 0 auto;
+                box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+                min-height: 100vh;
+            }
+            
+            .login-screen {
+                padding: var(--spacing-xl);
+                min-height: auto;
+                height: 100vh;
+            }
+        }
+
+        @media screen and (min-width: 1024px) {
+            html {
+                font-size: 17px;
+            }
+            
+            body {
+                max-width: 520px;
+            }
+            
+            .login-card {
+                max-width: 420px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-screen">
+        <div class="login-card">
+            <h1 class="login-title">MES调机系统</h1>
+            <p class="login-subtitle">请登录您的账户</p>
+            
+            <div class="form-group">
+                <label class="form-label">用户名</label>
+                <input type="text" id="username" class="form-input" placeholder="请输入用户名" autocomplete="username">
+                <div id="username-error" class="error-message">用户名不能为空</div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">密码</label>
+                <div class="password-container">
+                    <input type="password" id="password" class="form-input" placeholder="请输入密码" autocomplete="current-password">
+                    <button type="button" class="password-toggle" id="password-toggle">👁️</button>
+                </div>
+                <div id="password-error" class="error-message">密码不能为空</div>
+            </div>
+
+            <button type="button" class="login-button" id="login-button">
+                <span class="btn-text">登录</span>
+                <div class="loading-spinner"></div>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const loginButton = document.getElementById('login-button');
+        const passwordToggle = document.getElementById('password-toggle');
+        const usernameError = document.getElementById('username-error');
+        const passwordError = document.getElementById('password-error');
+
+        passwordToggle.addEventListener('click', function() {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            this.textContent = type === 'password' ? '👁️' : '🙈';
+        });
+
+        function showError(element, message) {
+            element.textContent = message;
+            element.classList.add('show');
+        }
+
+        function hideError(element) {
+            element.classList.remove('show');
+        }
+
+        function validateForm() {
+            let isValid = true;
+            
+            if (!usernameInput.value.trim()) {
+                showError(usernameError, '用户名不能为空');
+                usernameInput.classList.add('error');
+                isValid = false;
+            } else {
+                hideError(usernameError);
+                usernameInput.classList.remove('error');
+            }
+
+            if (!passwordInput.value.trim()) {
+                showError(passwordError, '密码不能为空');
+                passwordInput.classList.add('error');
+                isValid = false;
+            } else {
+                hideError(passwordError);
+                passwordInput.classList.remove('error');
+            }
+
+            return isValid;
+        }
+
+        function showLoading() {
+            loginButton.disabled = true;
+            loginButton.classList.add('loading');
+        }
+
+        function hideLoading() {
+            loginButton.disabled = false;
+            loginButton.classList.remove('loading');
+        }
+
+        loginButton.addEventListener('click', function() {
+            if (!validateForm()) {
+                return;
+            }
+
+            showLoading();
+
+            setTimeout(function() {
+                hideLoading();
+                localStorage.setItem('loggedIn', 'true');
+                window.location.href = 'home.html';
+            }, 1500);
+        });
+
+        if (localStorage.getItem('loggedIn') === 'true') {
+            window.location.href = 'home.html';
+        }
+
+        document.addEventListener('touchstart', function() {}, { passive: true });
+    </script>
+</body>
+</html>
