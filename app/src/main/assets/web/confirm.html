@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>确认提交</title>
+    <style>
+        :root {
+            --primary-color: #7c3aed;
+            --primary-light: #9333ea;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border-radius: 12px;
+            --dashed-border: 1px dashed #94a3b8;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, sans-serif; background: var(--bg-color); padding-bottom: 120px; }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .back-btn { font-size: 1.5rem; margin-right: 12px; cursor: pointer; text-decoration: none; color: white; }
+        .header-title { font-size: 1.1rem; font-weight: 600; flex: 1; }
+
+        .process-steps {
+            background: white;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            border-bottom: var(--dashed-border);
+        }
+
+        .step { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; }
+        .step:not(:last-child)::after {
+            content: ''; position: absolute; right: -25%; top: 50%; width: 50%; height: 1px; background: #22c55e;
+        }
+        .step-circle {
+            width: 24px; height: 24px; border-radius: 50%; background: #f1f5f9; color: #94a3b8;
+            display: flex; align-items: center; justify-content: center; font-size: 0.8rem; z-index: 1;
+        }
+        .step.done .step-circle { background: #22c55e; color: white; }
+        .step.active .step-circle { background: var(--primary-color); color: white; }
+        .step-text { margin-left: 6px; font-size: 0.85rem; color: #94a3b8; }
+        .step.done .step-text { color: #22c55e; }
+        .step.active .step-text { color: var(--primary-color); font-weight: 500; }
+
+        .content { padding: 12px; }
+        .section { background: white; border-radius: 12px; padding: 16px; margin-bottom: 12px; border: var(--dashed-border); }
+        .section-header { display: flex; align-items: center; margin-bottom: 16px; }
+        .section-icon { width: 32px; height: 32px; background: #f5f3ff; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-right: 8px; color: var(--primary-color); }
+        .section-title { font-weight: 600; font-size: 1rem; }
+
+        .group-title {
+            display: flex; align-items: center; gap: 8px; font-size: 0.95rem; font-weight: 600;
+            margin-bottom: 12px; padding-left: 8px; border-left: 4px solid var(--primary-color);
+        }
+
+        .info-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+        .info-item { display: flex; justify-content: space-between; font-size: 0.9rem; }
+        .info-label { color: var(--text-secondary); }
+        .info-value { color: var(--text-primary); font-weight: 500; }
+
+        .barcode-summary { background: #f8fafc; border-radius: 8px; padding: 12px; margin-bottom: 20px; }
+        .barcode-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.85rem; color: #64748b; }
+
+        .result-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .result-label { font-size: 0.95rem; display: flex; align-items: center; gap: 6px; }
+        .result-val { font-size: 1rem; font-weight: 700; }
+        .result-val.pass { color: #22c55e; font-size: 1.2rem; }
+        .result-val.defect { color: #ef4444; }
+
+        .erp-info { background: #eff6ff; border-radius: 8px; padding: 12px; display: flex; gap: 12px; align-items: flex-start; }
+        .erp-icon { font-size: 1.2rem; color: #3b82f6; }
+        .erp-text { font-size: 0.8rem; color: #1d4ed8; line-height: 1.4; }
+        .erp-api { background: white; padding: 4px 8px; border-radius: 4px; margin-top: 8px; font-family: monospace; display: inline-block; }
+
+        .footer {
+            position: fixed; bottom: 0; left: 0; right: 0; background: white; padding: 12px;
+            display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #e2e8f0; padding-bottom: env(safe-area-inset-bottom);
+        }
+        .submit-btn {
+            background: var(--primary-color); color: white; padding: 14px; border-radius: 8px;
+            text-align: center; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .back-edit-btn { color: var(--text-secondary); text-align: center; font-size: 0.9rem; margin-top: 4px; cursor: pointer; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="inspection.html" class="back-btn">‹</a>
+        <div class="header-title">确认提交<br><span style="font-size: 0.8rem; font-weight: 400; opacity: 0.8;">核对检验信息后提交ERP</span></div>
+    </div>
+
+    <div class="process-steps">
+        <div class="step done">
+            <div class="step-circle">✓</div>
+            <span class="step-text">扫描请检单</span>
+        </div>
+        <div class="step done">
+            <div class="step-circle">✓</div>
+            <span class="step-text">品质检验</span>
+        </div>
+        <div class="step active">
+            <div class="step-circle">3</div>
+            <span class="step-text">提交入库</span>
+        </div>
+    </div>
+
+    <div class="content">
+        <section class="section">
+            <div class="section-header">
+                <div class="section-icon">ℹ️</div>
+                <div class="section-title">提交信息确认</div>
+            </div>
+
+            <div class="group-title">请检单信息</div>
+            <div class="info-list">
+                <div class="info-item"><span class="info-label">请检单号</span><span class="info-value">QJ-20241220-0015</span></div>
+                <div class="info-item"><span class="info-label">产品代码</span><span class="info-value">PRD-LH2024-DR</span></div>
+                <div class="info-item"><span class="info-label">产品名称</span><span class="info-value">汽车门板内衬 LH-2024</span></div>
+                <div class="info-item"><span class="info-label">请检数量</span><span class="info-value">500 件</span></div>
+            </div>
+
+            <div class="group-title" style="border-left-color: #f97316;">条码明细 (6 条)</div>
+            <div class="barcode-summary">
+                <div class="barcode-row"><span>BC20241220001</span><span>85件</span></div>
+                <div class="barcode-row"><span>BC20241220002</span><span>85件</span></div>
+                <div class="barcode-row"><span>BC20241220003</span><span>85件</span></div>
+                <div class="barcode-row"><span>...</span><span>...</span></div>
+            </div>
+
+            <div class="group-title" style="border-left-color: #ef4444;">检验结果</div>
+            <div class="info-list" style="margin-bottom: 12px;">
+                <div class="result-row">
+                    <span class="result-label"><span style="color: #ef4444;">■</span> 缺料不良</span>
+                    <span class="result-val defect">12 件</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label" style="font-weight: 600;">合格数量</span>
+                    <span class="result-val pass">488 件</span>
+                </div>
+                <div class="info-item"><span class="info-label">不良率</span><span class="info-value" style="color: #ef4444;">2.40%</span></div>
+            </div>
+
+            <div class="group-title" style="border-left-color: #22c55e;">操作信息</div>
+            <div class="info-list">
+                <div class="info-item"><span class="info-label">检验人员</span><span class="info-value">李芳</span></div>
+                <div class="info-item"><span class="info-label">检验时间</span><span class="info-value">2024-12-20 15:18</span></div>
+            </div>
+        </section>
+
+        <section class="section" style="background: #f8fafc; border: 1px solid #e2e8f0;">
+            <div class="erp-info">
+                <div class="erp-icon">🔗</div>
+                <div class="erp-text">
+                    提交后将调用ERP接口<br>
+                    系统将自动调用ERP修改接口，更新不良数量并添加检验标识，完成后该批次才可入库
+                    <div class="erp-api">ERP API | /api/erp/inspection/update</div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="footer">
+        <a href="success.html" class="submit-btn">
+            🚀 确认提交并调用ERP
+        </a>
+        <a href="inspection.html" class="back-edit-btn">↺ 返回修改</a>
+    </div>
+</body>
+</html>

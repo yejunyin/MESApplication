@@ -1,0 +1,3 @@
+- [x] Delete invalid `.lnk` files from `res` directory
+- [x] Verify build succeeds with `./gradlew :app:packageDebugResources`
+- [x] Verify full build with `./gradlew assembleDebug`

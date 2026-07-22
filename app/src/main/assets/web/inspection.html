@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>请检单详情</title>
+    <style>
+        :root {
+            --primary-color: #7c3aed;
+            --primary-light: #9333ea;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border-radius: 12px;
+            --dashed-border: 1px dashed #94a3b8;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, sans-serif; background: var(--bg-color); padding-bottom: 100px; }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .back-btn { font-size: 1.5rem; margin-right: 12px; cursor: pointer; text-decoration: none; color: white; }
+        .header-title { font-size: 1.1rem; font-weight: 600; flex: 1; }
+        .refresh-btn { font-size: 1.2rem; }
+
+        .process-steps {
+            background: white;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            border-bottom: var(--dashed-border);
+        }
+
+        .step { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; }
+        .step:not(:last-child)::after {
+            content: ''; position: absolute; right: -25%; top: 50%; width: 50%; height: 1px; background: #e2e8f0;
+        }
+        .step-circle {
+            width: 24px; height: 24px; border-radius: 50%; background: #f1f5f9; color: #94a3b8;
+            display: flex; align-items: center; justify-content: center; font-size: 0.8rem; z-index: 1;
+        }
+        .step.done .step-circle { background: #22c55e; color: white; }
+        .step.active .step-circle { background: var(--primary-color); color: white; }
+        .step-text { margin-left: 6px; font-size: 0.85rem; color: #94a3b8; }
+        .step.active .step-text { color: var(--primary-color); font-weight: 500; }
+
+        .content { padding: 12px; }
+        .section { background: white; border-radius: 12px; padding: 16px; margin-bottom: 12px; border: var(--dashed-border); }
+        .section-header { display: flex; align-items: center; margin-bottom: 16px; }
+        .section-icon { width: 32px; height: 32px; background: #f0f7ff; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-right: 8px; color: #3b82f6; }
+        .section-title { font-weight: 600; font-size: 1rem; flex: 1; }
+        .sync-tag { background: #f0fdf4; color: #22c55e; font-size: 0.75rem; padding: 2px 6px; border-radius: 4px; }
+
+        .info-grid { display: grid; grid-template-columns: 80px 1fr; gap: 12px; font-size: 0.9rem; }
+        .info-label { color: var(--text-secondary); }
+        .info-value { color: var(--text-primary); font-weight: 500; }
+        .copy-btn { color: #94a3b8; font-size: 0.8rem; margin-left: 4px; }
+
+        .barcode-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.85rem; }
+        .barcode-table th { text-align: left; color: var(--text-secondary); padding: 8px 4px; border-bottom: 1px solid #f1f5f9; }
+        .barcode-table td { padding: 10px 4px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+        .table-input {
+            width: 60px;
+            padding: 4px 8px;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            outline: none;
+            text-align: center;
+        }
+        .table-input:focus { border-color: var(--primary-color); background: #f5f3ff; }
+        .status-tag { background: #f1f5f9; color: #64748b; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; }
+
+        .defect-tabs { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 16px; }
+        .defect-tab {
+            white-space: nowrap; padding: 8px 16px; background: #f8fafc; border-radius: 20px;
+            font-size: 0.9rem; color: var(--text-secondary); border: 1px solid transparent;
+        }
+        .defect-tab.active { background: #fff1f2; color: #ef4444; border-color: #fecaca; }
+
+        .counter-group { display: flex; align-items: center; background: #f8fafc; border-radius: 8px; padding: 8px 16px; margin-bottom: 16px; }
+        .counter-label { flex: 1; color: #ef4444; font-weight: 600; }
+        .counter-btn { width: 32px; height: 32px; background: white; border: 1px solid #e2e8f0; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+        .counter-val { width: 60px; text-align: center; font-size: 1.2rem; font-weight: 700; }
+
+        .quick-add { display: flex; gap: 8px; margin-bottom: 16px; }
+        .quick-btn { flex: 1; padding: 8px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 0.85rem; }
+        .clear-btn { flex: 1; padding: 8px; background: #fff1f2; color: #ef4444; border: 1px solid #fecaca; border-radius: 6px; font-size: 0.85rem; }
+
+        .remark-input { width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; font-size: 0.9rem; outline: none; }
+
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.95rem; }
+        .summary-val { font-weight: 600; color: #3b82f6; }
+        .summary-val.defect { color: #ef4444; }
+        .summary-val.pass { color: #22c55e; font-size: 1.2rem; }
+
+        .footer {
+            position: fixed; bottom: 0; left: 0; right: 0; background: white; padding: 12px;
+            display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #e2e8f0; padding-bottom: env(safe-area-inset-bottom);
+        }
+        .confirm-btn {
+            background: var(--primary-color); color: white; padding: 14px; border-radius: 8px;
+            text-align: center; font-weight: 600; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .draft-btn { color: var(--text-secondary); text-align: center; font-size: 0.9rem; margin-top: 4px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="home.html" class="back-btn">‹</a>
+        <div class="header-title">请检单详情<br><span style="font-size: 0.8rem; font-weight: 400; opacity: 0.8;">QJ-20241220-0015</span></div>
+        <div class="refresh-btn">🔄</div>
+    </div>
+
+    <div class="process-steps">
+        <div class="step done">
+            <div class="step-circle">✓</div>
+            <span class="step-text">扫描请检单</span>
+        </div>
+        <div class="step active">
+            <div class="step-circle">2</div>
+            <span class="step-text">品质检验</span>
+        </div>
+        <div class="step">
+            <div class="step-circle">3</div>
+            <span class="step-text">提交入库</span>
+        </div>
+    </div>
+
+    <div class="content">
+        <!-- 主表信息 -->
+        <section class="section">
+            <div class="section-header">
+                <div class="section-icon">ℹ️</div>
+                <div class="section-title">主表 - 产品信息</div>
+                <span class="sync-tag">● MES同步</span>
+            </div>
+            <div class="info-grid">
+                <div class="info-label">请检单号</div>
+                <div class="info-value">QJ-20241220-0015 <span class="copy-btn">📋</span></div>
+
+                <div class="info-label">产品代码</div>
+                <div class="info-value">PRD-LH2024-DR</div>
+
+                <div class="info-label">产品名称</div>
+                <div class="info-value">汽车门板内衬 LH-2024</div>
+
+                <div class="info-label">产品规格</div>
+                <div class="info-value">850 × 320 × 180mm</div>
+
+                <div class="info-label">请检数量</div>
+                <div class="info-value" style="color: #3b82f6; font-size: 1.1rem;">500 件</div>
+
+                <div class="info-label">来源车间</div>
+                <div class="info-value">注塑车间 A区</div>
+
+                <div class="info-label">汇报时间</div>
+                <div class="info-value">2024-12-20 14:30</div>
+            </div>
+        </section>
+
+        <!-- 子表条码 -->
+        <section class="section">
+            <div class="section-header">
+                <div class="section-icon" style="background: #fff7ed; color: #f97316;">📊</div>
+                <div class="section-title">子表 - 条码明细</div>
+                <span style="color: #f97316; font-size: 0.85rem;">6 条</span>
+            </div>
+            <table class="barcode-table">
+                <thead>
+                    <tr><th>#</th><th>条码号</th><th>数量</th><th>不良数</th><th>状态</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>1</td><td>BC20241220001</td><td>85</td><td><input type="number" class="table-input" value="0" step="0.01"></td><td><span class="status-tag">待检</span></td></tr>
+                    <tr><td>2</td><td>BC20241220002</td><td>85</td><td><input type="number" class="table-input" value="0" step="0.01"></td><td><span class="status-tag">待检</span></td></tr>
+                    <tr><td>3</td><td>BC20241220003</td><td>85</td><td><input type="number" class="table-input" value="0" step="0.01"></td><td><span class="status-tag">待检</span></td></tr>
+                    <tr><td>4</td><td>BC20241220004</td><td>85</td><td><input type="number" class="table-input" value="0" step="0.01"></td><td><span class="status-tag">待检</span></td></tr>
+                </tbody>
+            </table>
+            <div style="text-align: right; margin-top: 12px; color: #3b82f6; font-weight: 600;">500 件</div>
+        </section>
+
+        <!-- 不良品录入 -->
+        <section class="section">
+            <div class="section-header">
+                <div class="section-icon" style="background: #fff1f2; color: #ef4444;">❌</div>
+                <div class="section-title">主表 - 不良品录入</div>
+            </div>
+            <div class="defect-tabs">
+                <div class="defect-tab active">● 缺料</div>
+                <div class="defect-tab">缩水</div>
+                <div class="defect-tab">飞边</div>
+                <div class="defect-tab">变形</div>
+                <div class="defect-tab">黑点</div>
+            </div>
+
+            <div class="counter-group">
+                <div class="counter-label">缺料不良</div>
+                <button class="counter-btn" onclick="updateCounter(-1)">-</button>
+                <div class="counter-val" id="defect-count">12</div>
+                <button class="counter-btn" onclick="updateCounter(1)">+</button>
+            </div>
+
+            <div class="quick-add">
+                <button class="quick-btn" onclick="updateCounter(1)">+1</button>
+                <button class="quick-btn" onclick="updateCounter(5)">+5</button>
+                <button class="quick-btn" onclick="updateCounter(10)">+10</button>
+                <button class="clear-btn" onclick="resetCounter()">清零</button>
+            </div>
+
+            <input type="text" class="remark-input" placeholder="✎ 不良原因备注 (选填)">
+        </section>
+
+        <!-- 检验汇总 -->
+        <section class="section">
+            <div class="section-header">
+                <div class="section-icon" style="background: #f8fafc; color: #64748b;">🕒</div>
+                <div class="section-title">检验汇总</div>
+            </div>
+            <div class="summary-row">
+                <span>请检数量</span>
+                <span class="summary-val">500 件</span>
+            </div>
+            <div class="summary-row">
+                <span>不良数量 (缺料)</span>
+                <span class="summary-val defect">12 件</span>
+            </div>
+            <hr style="border: none; border-top: 1px solid #f1f5f9; margin: 12px 0;">
+            <div class="summary-row">
+                <span style="font-weight: 600;">合格数量</span>
+                <span class="summary-val pass">488 件</span>
+            </div>
+            <div class="summary-row" style="font-size: 0.85rem; color: #94a3b8; margin-top: 4px;">
+                <span>不良率</span>
+                <span style="color: #ef4444;">2.40%</span>
+            </div>
+        </section>
+    </div>
+
+    <div class="footer">
+        <a href="confirm.html" class="confirm-btn">
+            下一步: 确认提交 <span>→</span>
+        </a>
+        <div class="draft-btn">💾 暂存草稿</div>
+    </div>
+
+    <script>
+        function updateCounter(val) {
+            const el = document.getElementById('defect-count');
+            let current = parseInt(el.textContent);
+            current = Math.max(0, current + val);
+            el.textContent = current;
+        }
+        function resetCounter() {
+            document.getElementById('defect-count').textContent = '0';
+        }
+    </script>
+</body>
+</html>

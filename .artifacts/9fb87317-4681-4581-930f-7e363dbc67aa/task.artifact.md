@@ -1,0 +1,6 @@
+- [x] `[x]` 优化 `home.html` 布局与样式
+- [x] `[x]` 创建 `inspection.html` (品质检验页)
+- [x] `[x]` 创建 `confirm.html` (提交确认页)
+- [x] `[x]` 创建 `success.html` (提交成功页)
+- [x] `[x]` 创建 `records.html` (检验记录页)
+- [x] `[x]` 验证页面跳转逻辑

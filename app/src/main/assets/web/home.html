@@ -11,7 +11,7 @@
         :root {
             --primary-color: #7c3aed;
             --primary-light: #9333ea;
-            --bg-color: #f3f4f6;
+            --bg-color: #f8fafc;
             --card-bg: #ffffff;
             --text-primary: #1e293b;
             --text-secondary: #64748b;
@@ -19,6 +19,7 @@
             --spacing-sm: 8px;
             --spacing-md: 16px;
             --spacing-lg: 24px;
+            --dashed-border: 1px dashed #94a3b8;
         }
 
         * {
@@ -44,7 +45,7 @@
 
         .home-header {
             background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
-            padding: calc(var(--spacing-md) - 4px) var(--spacing-md);
+            padding: 12px 16px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -52,53 +53,41 @@
             position: sticky;
             top: 0;
             z-index: 100;
-            width: 100%;
         }
 
         .home-header-left {
             display: flex;
             align-items: center;
-            gap: var(--spacing-sm);
+            gap: 8px;
         }
 
         .home-title {
-            font-size: 1.28rem;
+            font-size: 1.25rem;
             font-weight: 600;
-        }
-
-        .home-header-right {
-            display: flex;
-            align-items: center;
-            gap: var(--spacing-md);
         }
 
         .header-time {
             font-size: 1rem;
             opacity: 0.9;
+            margin-right: 12px;
         }
 
         .header-avatar {
-            width: 2.28rem;
-            height: 2.28rem;
+            width: 32px;
+            height: 32px;
             border-radius: 50%;
             background: rgba(255, 255, 255, 0.2);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.14rem;
         }
 
         .process-steps {
             background: var(--card-bg);
-            padding: var(--spacing-md);
+            padding: 16px;
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            position: sticky;
-            top: 56px;
-            z-index: 99;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-            width: 100%;
+            border-bottom: var(--dashed-border);
         }
 
         .step {
@@ -112,32 +101,25 @@
         .step:not(:last-child)::after {
             content: '';
             position: absolute;
-            right: 0;
+            right: -25%;
             top: 50%;
-            transform: translateY(-50%);
             width: 50%;
-            height: 2px;
+            height: 1px;
             background: #e2e8f0;
-            z-index: 0;
-        }
-
-        .step.active::after {
-            background: var(--primary-color);
         }
 
         .step-circle {
-            width: 2rem;
-            height: 2rem;
+            width: 24px;
+            height: 24px;
             border-radius: 50%;
             background: #f1f5f9;
             color: #94a3b8;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1rem;
+            font-size: 0.85rem;
             font-weight: 600;
             z-index: 1;
-            flex-shrink: 0;
         }
 
         .step.active .step-circle {
@@ -147,10 +129,8 @@
 
         .step-text {
             margin-left: 6px;
-            font-size: 0.92rem;
+            font-size: 0.9rem;
             color: #94a3b8;
-            z-index: 1;
-            white-space: nowrap;
         }
 
         .step.active .step-text {
@@ -160,322 +140,286 @@
 
         .main-content {
             flex: 1;
+            padding: 8px;
             padding-bottom: 80px;
-            width: 100%;
         }
 
         .section {
-            padding: var(--spacing-md);
             background: var(--card-bg);
-            margin: var(--spacing-sm);
-            border-radius: var(--border-radius);
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            margin-bottom: 12px;
+            border-radius: 8px;
+            padding: 16px;
+            border: var(--dashed-border);
         }
 
-        .section-title {
-            font-size: 1.07rem;
-            font-weight: 600;
-            color: var(--text-primary);
-            margin-bottom: var(--spacing-md);
+        .scan-box-container {
+            text-align: left;
+        }
+
+        .scan-title-row {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 12px;
+            margin-bottom: 4px;
         }
 
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: var(--spacing-md);
-        }
-
-        .stat-card {
-            background: #f8fafc;
-            border-radius: 10px;
-            padding: var(--spacing-md);
-            text-align: center;
+        .scan-icon-bg {
+            width: 40px;
+            height: 40px;
+            background: #f5f3ff;
+            border-radius: 8px;
             display: flex;
-            flex-direction: column;
             align-items: center;
             justify-content: center;
-        }
-
-        .stat-card.purple {
-            background: linear-gradient(135deg, #f3e8ff 0%, #ede9fe 100%);
-        }
-
-        .stat-card.green {
-            background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
-        }
-
-        .stat-card.red {
-            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
-        }
-
-        .stat-value {
-            font-size: 1.71rem;
-            font-weight: 700;
             color: var(--primary-color);
+            font-size: 1.2rem;
         }
 
-        .stat-card.green .stat-value {
-            color: #22c55e;
+        .scan-box-title {
+            font-size: 1.1rem;
+            font-weight: 600;
         }
 
-        .stat-card.red .stat-value {
-            color: #ef4444;
-        }
-
-        .stat-label {
+        .scan-box-subtitle {
             font-size: 0.85rem;
             color: var(--text-secondary);
-            margin-top: 4px;
+            margin-left: 52px;
+            margin-bottom: 16px;
         }
 
-        .scan-title {
-            font-size: 1.07rem;
-            font-weight: 600;
-            color: var(--text-primary);
-            margin-bottom: 6px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .scan-subtitle {
-            font-size: 0.92rem;
-            color: var(--text-secondary);
-            margin-bottom: var(--spacing-md);
-        }
-
-        .scan-box {
-            background: #1e1e1e;
-            border-radius: var(--border-radius);
-            padding: var(--spacing-lg);
+        .scan-area {
+            background: #0f172a;
+            border-radius: 12px;
+            aspect-ratio: 16/9;
             position: relative;
-            aspect-ratio: 4/3;
             display: flex;
-            flex-direction: column;
             align-items: center;
             justify-content: center;
             overflow: hidden;
+            margin-bottom: 16px;
         }
 
         .scan-frame {
-            width: 5.71rem;
-            height: 5.71rem;
-            border: 3px solid var(--primary-color);
+            width: 80px;
+            height: 80px;
+            border: 2px solid #a78bfa;
             border-radius: 8px;
             position: relative;
-        }
-
-        .scan-frame::before,
-        .scan-frame::after {
-            content: '';
-            position: absolute;
-            width: 1.42rem;
-            height: 1.42rem;
-            border: 3px solid var(--primary-color);
-        }
-
-        .scan-frame::before {
-            top: -3px;
-            left: -3px;
-            border-right: none;
-            border-bottom: none;
-        }
-
-        .scan-frame::after {
-            bottom: -3px;
-            right: -3px;
-            border-left: none;
-            border-top: none;
         }
 
         .scan-line {
             position: absolute;
             width: 100%;
             height: 2px;
-            background: var(--primary-color);
-            top: 0;
-            animation: scanMove 2s linear infinite;
-            box-shadow: 0 0 8px var(--primary-color);
+            background: linear-gradient(to right, transparent, #a78bfa, transparent);
+            top: 50%;
+            box-shadow: 0 0 10px #a78bfa;
+            animation: scanMove 2s ease-in-out infinite;
         }
 
         @keyframes scanMove {
-            0% { top: 0; opacity: 1; }
-            100% { top: 100%; opacity: 0.5; }
+            0%, 100% { transform: translateY(-40px); }
+            50% { transform: translateY(40px); }
         }
 
-        .scan-tip {
-            color: #94a3b8;
-            font-size: 0.92rem;
-            margin-top: var(--spacing-md);
-            text-align: center;
-        }
-
-        .scan-action {
+        .scan-instruction {
             position: absolute;
-            right: var(--spacing-md);
-            bottom: var(--spacing-md);
-            width: 3.14rem;
-            height: 3.14rem;
+            bottom: 16px;
+            color: #94a3b8;
+            font-size: 0.85rem;
+        }
+
+        .flash-btn {
+            position: absolute;
+            right: 12px;
+            bottom: 12px;
+            width: 36px;
+            height: 36px;
+            background: rgba(255, 255, 255, 0.1);
             border-radius: 50%;
-            background: var(--primary-color);
-            color: white;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.42rem;
-            cursor: pointer;
-            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.4);
-            transition: transform 0.2s ease;
+            color: white;
         }
 
-        .scan-action:active {
-            transform: scale(0.95);
-        }
-
-        .manual-input-section {
-            margin-top: var(--spacing-md);
+        .manual-input-divider {
             display: flex;
-            gap: var(--spacing-md);
+            align-items: center;
+            margin: 16px 0;
+            color: #cbd5e1;
+            font-size: 0.85rem;
         }
 
-        .manual-input {
+        .manual-input-divider::before,
+        .manual-input-divider::after {
+            content: '';
             flex: 1;
-            padding: var(--spacing-md);
-            border: 2px solid #e2e8f0;
-            border-radius: 10px;
-            font-size: 1rem;
+            height: 1px;
+            background: #e2e8f0;
+            margin: 0 12px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .search-input-wrapper {
+            flex: 1;
+            position: relative;
+        }
+
+        .search-input-wrapper i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 12px 12px 40px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
             background: #f8fafc;
             outline: none;
-            transition: all 0.2s ease;
         }
 
-        .manual-input:focus {
-            border-color: var(--primary-color);
-            background: white;
-            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
-        }
-
-        .search-button {
-            padding: var(--spacing-md) calc(var(--spacing-md) + 4px);
+        .search-btn {
+            width: 48px;
+            height: 48px;
             background: var(--primary-color);
             color: white;
             border: none;
-            border-radius: 10px;
-            font-size: 1.14rem;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            flex-shrink: 0;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
         }
 
-        .search-button:active {
-            transform: scale(0.95);
-            background: var(--primary-light);
-        }
-
-        .pending-header {
+        .pending-section-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: var(--spacing-md);
+            margin-bottom: 16px;
         }
 
         .pending-title {
-            font-size: 1.07rem;
+            font-size: 1rem;
             font-weight: 600;
-            color: var(--text-primary);
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 8px;
         }
 
-        .pending-count {
-            padding: 2px 8px;
+        .badge-count {
             background: #f3e8ff;
             color: var(--primary-color);
-            font-size: 0.85rem;
-            font-weight: 600;
-            border-radius: 10px;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
         }
 
         .pending-list {
             display: flex;
             flex-direction: column;
-            gap: var(--spacing-sm);
+            gap: 12px;
         }
 
-        .pending-item {
+        .pending-card {
             display: flex;
             align-items: center;
-            padding: var(--spacing-md);
+            padding: 12px;
             background: #f8fafc;
-            border-radius: 10px;
-            cursor: pointer;
-            transition: all 0.2s ease;
+            border-radius: 12px;
+            text-decoration: none;
+            color: inherit;
         }
 
-        .pending-item:active {
-            transform: scale(0.98);
-        }
-
-        .pending-item.urgent {
-            background: #fff1f2;
-        }
-
-        .pending-icon {
-            width: 2.85rem;
-            height: 2.85rem;
-            border-radius: 10px;
+        .pending-card-icon {
+            width: 44px;
+            height: 44px;
             background: var(--primary-color);
-            color: white;
+            border-radius: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.28rem;
-            margin-right: var(--spacing-md);
-            flex-shrink: 0;
+            color: white;
+            font-size: 1.2rem;
+            margin-right: 12px;
         }
 
-        .pending-item.urgent .pending-icon {
-            background: #f97316;
-        }
-
-        .pending-info {
+        .pending-card-info {
             flex: 1;
-            min-width: 0;
         }
 
-        .pending-number {
+        .pending-card-id {
+            font-weight: 600;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .urgent-tag {
+            background: #fee2e2;
+            color: #ef4444;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+        }
+
+        .pending-card-detail {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .arrow-right {
+            color: #cbd5e1;
+            font-size: 1.2rem;
+        }
+
+        .stats-section-title {
             font-size: 1rem;
             font-weight: 600;
-            color: var(--text-primary);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .stat-item {
+            padding: 12px 8px;
+            border-radius: 10px;
+            text-align: left;
+        }
+
+        .stat-item.purple { background: #f5f3ff; }
+        .stat-item.green { background: #f0fdf4; }
+        .stat-item.red { background: #fff1f2; }
+
+        .stat-val {
+            font-size: 1.5rem;
+            font-weight: 700;
             margin-bottom: 4px;
         }
 
-        .pending-desc {
-            font-size: 0.85rem;
+        .purple .stat-val { color: var(--primary-color); }
+        .green .stat-val { color: #22c55e; }
+        .red .stat-val { color: #ef4444; }
+
+        .stat-lab {
+            font-size: 0.8rem;
             color: var(--text-secondary);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .pending-tag {
-            padding: 2px 6px;
-            background: #fed7aa;
-            color: #f97316;
-            font-size: 0.78rem;
-            border-radius: 4px;
-            margin-right: 6px;
-        }
-
-        .pending-arrow {
-            color: #94a3b8;
-            font-size: 1.14rem;
-            flex-shrink: 0;
-            margin-left: 8px;
         }
 
         .bottom-nav {
@@ -483,26 +427,23 @@
             bottom: 0;
             left: 0;
             right: 0;
-            background: var(--card-bg);
-            padding: var(--spacing-sm) 0;
+            height: 64px;
+            background: white;
             display: flex;
             justify-content: space-around;
-            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
-            z-index: 100;
-            width: 100%;
-            padding-bottom: calc(var(--spacing-sm) + env(safe-area-inset-bottom));
+            align-items: center;
+            border-top: 1px solid #e2e8f0;
+            padding-bottom: env(safe-area-inset-bottom);
         }
 
         .nav-item {
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 4px;
-            padding: var(--spacing-sm) calc(var(--spacing-md) + 4px);
             color: #94a3b8;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            min-width: 50px;
+            font-size: 0.8rem;
+            gap: 4px;
+            text-decoration: none;
         }
 
         .nav-item.active {
@@ -510,162 +451,7 @@
         }
 
         .nav-icon {
-            font-size: 1.57rem;
-        }
-
-        .nav-text {
-            font-size: 0.85rem;
-        }
-
-        .logout-button {
-            padding: 4px var(--spacing-md);
-            background: rgba(255, 255, 255, 0.2);
-            color: white;
-            border: none;
-            border-radius: 6px;
-            font-size: 0.85rem;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .logout-button:active {
-            background: rgba(255, 255, 255, 0.3);
-        }
-
-        @media screen and (min-width: 320px) and (max-width: 374px) {
-            html {
-                font-size: 13px;
-            }
-            
-            .home-header {
-                padding: 10px 12px;
-            }
-            
-            .process-steps {
-                padding: 12px;
-            }
-            
-            .stats-grid {
-                gap: 8px;
-            }
-            
-            .stat-card {
-                padding: 10px;
-            }
-            
-            .scan-box {
-                padding: 16px;
-            }
-            
-            .scan-frame {
-                width: 50px;
-                height: 50px;
-            }
-        }
-
-        @media screen and (min-width: 375px) and (max-width: 413px) {
-            html {
-                font-size: 14px;
-            }
-            
-            .home-header {
-                padding: 12px 16px;
-            }
-            
-            .process-steps {
-                padding: 14px 16px;
-            }
-        }
-
-        @media screen and (min-width: 414px) and (max-width: 567px) {
-            html {
-                font-size: 15px;
-            }
-            
-            .home-header {
-                padding: 14px 20px;
-            }
-            
-            .process-steps {
-                padding: 16px 20px;
-            }
-            
-            .section {
-                margin: 12px 16px;
-            }
-        }
-
-        @media screen and (min-width: 568px) and (max-width: 767px) {
-            html {
-                font-size: 16px;
-            }
-            
-            .home-header {
-                padding: 16px 24px;
-            }
-            
-            .process-steps {
-                padding: 18px 24px;
-            }
-            
-            .section {
-                margin: 16px 24px;
-                padding: 20px;
-            }
-            
-            .stats-grid {
-                gap: 20px;
-            }
-            
-            .scan-box {
-                padding: 32px;
-            }
-            
-            .scan-frame {
-                width: 100px;
-                height: 100px;
-            }
-        }
-
-        @media screen and (min-width: 768px) {
-            html {
-                font-size: 16px;
-            }
-            
-            body {
-                max-width: 480px;
-                margin: 0 auto;
-                box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
-            }
-            
-            .home-header {
-                padding: 16px 24px;
-            }
-            
-            .process-steps {
-                padding: 18px 24px;
-            }
-            
-            .section {
-                margin: 16px;
-                padding: 20px;
-            }
-        }
-
-        @media screen and (min-width: 1024px) {
-            html {
-                font-size: 17px;
-            }
-            
-            body {
-                max-width: 520px;
-            }
-        }
-
-        @supports (padding-bottom: env(safe-area-inset-bottom)) {
-            .bottom-nav {
-                padding-bottom: calc(var(--spacing-sm) + env(safe-area-inset-bottom));
-            }
+            font-size: 1.4rem;
         }
     </style>
 </head>
@@ -677,7 +463,6 @@
         </div>
         <div class="home-header-right">
             <span class="header-time" id="current-time">15:10</span>
-            <button type="button" class="logout-button" id="logout-button">退出</button>
             <div class="header-avatar">👤</div>
         </div>
     </header>
@@ -698,153 +483,117 @@
     </div>
 
     <main class="main-content">
-        <section class="section stats-section">
-            <div class="section-title">📊 今日检验统计</div>
+
+        <section class="section">
+            <div class="stats-section-title">📊 今日检验统计</div>
             <div class="stats-grid">
-                <article class="stat-card purple">
-                    <div class="stat-value">8</div>
-                    <div class="stat-label">已检检单</div>
-                </article>
-                <article class="stat-card green">
-                    <div class="stat-value">6</div>
-                    <div class="stat-label">已入库</div>
-                </article>
-                <article class="stat-card red">
-                    <div class="stat-value">47</div>
-                    <div class="stat-label">不良总数</div>
-                </article>
-            </div>
-        </section>
-
-        <section class="section scan-section">
-            <div class="scan-title">📋 扫描MES请检单</div>
-            <div class="scan-subtitle">扫描入库汇报请检单二维码</div>
-            <div class="scan-box">
-                <div class="scan-frame">
-                    <div class="scan-line"></div>
+                <div class="stat-item purple">
+                    <div class="stat-val">8</div>
+                    <div class="stat-lab">已检检单</div>
                 </div>
-                <div class="scan-tip">将请检单二维码对准扫描框</div>
-                <div class="scan-action" id="scan-action">⚡</div>
+                <div class="stat-item green">
+                    <div class="stat-val">6</div>
+                    <div class="stat-lab">已入库</div>
+                </div>
+                <div class="stat-item red">
+                    <div class="stat-val">47</div>
+                    <div class="stat-lab">不良总数</div>
+                </div>
             </div>
-            <div class="scan-tip">或手动输入</div>
-            <div class="manual-input-section">
-                <input type="search" class="manual-input" id="manual-input" placeholder="请输入请检单号" autocomplete="off">
-                <button type="button" class="search-button" id="search-button">🔍</button>
+        </section>
+        <section class="section">
+            <div class="scan-box-container">
+                <div class="scan-title-row">
+                    <div class="scan-icon-bg">📋</div>
+                    <div class="scan-box-title">扫描MES请检单</div>
+                </div>
+                <p class="scan-box-subtitle">扫描入库汇报请检单二维码</p>
+
+                <div class="scan-area">
+                    <div class="scan-frame">
+                        <div class="scan-line"></div>
+                    </div>
+                    <div class="scan-instruction">将请检单二维码对准扫描框</div>
+                    <div class="flash-btn">⚡</div>
+                </div>
+
+                <div class="manual-input-divider">或手动输入</div>
+
+                <div class="input-group">
+                    <div class="search-input-wrapper">
+                        <i>⌨️</i>
+                        <input type="text" class="search-input" placeholder="请输入请检单号">
+                    </div>
+                    <button class="search-btn">🔍</button>
+                </div>
             </div>
         </section>
 
-        <section class="section pending-section">
-            <div class="pending-header">
-                <div class="pending-title">📋 待检请检单</div>
-                <span class="pending-count">5单</span>
+        <section class="section">
+            <div class="pending-section-header">
+                <div class="pending-title">📥 待检请检单</div>
+                <span class="badge-count">5 单</span>
             </div>
             <div class="pending-list">
-                <article class="pending-item urgent">
-                    <div class="pending-icon">📄</div>
-                    <div class="pending-info">
-                        <div class="pending-number">
-                            <span class="pending-tag">急</span>
+                <a href="inspection.html" class="pending-card">
+                    <div class="pending-card-icon">📄</div>
+                    <div class="pending-card-info">
+                        <div class="pending-card-id">
                             QJ-20241220-0015
+                            <span class="urgent-tag">急</span>
                         </div>
-                        <div class="pending-desc">汽车门板内衬 LH-2024 | 500件</div>
+                        <div class="pending-card-detail">汽车门板内衬 LH-2024 | 500件</div>
                     </div>
-                    <span class="pending-arrow">›</span>
-                </article>
-                <article class="pending-item">
-                    <div class="pending-icon">📄</div>
-                    <div class="pending-info">
-                        <div class="pending-number">QJ-20241220-0014</div>
-                        <div class="pending-desc">仪表盘支架 RH-2024 | 300件</div>
+                    <span class="arrow-right">›</span>
+                </a>
+                <a href="#" class="pending-card">
+                    <div class="pending-card-icon" style="background: #e2e8f0; color: #94a3b8;">📄</div>
+                    <div class="pending-card-info">
+                        <div class="pending-card-id">QJ-20241220-0014</div>
+                        <div class="pending-card-detail">仪表盘支架 RH-2024 | 300件</div>
                     </div>
-                    <span class="pending-arrow">›</span>
-                </article>
-                <article class="pending-item">
-                    <div class="pending-icon">📄</div>
-                    <div class="pending-info">
-                        <div class="pending-number">QJ-20241220-0013</div>
-                        <div class="pending-desc">保险杠支架 FR-2024 | 800件</div>
+                    <span class="arrow-right">›</span>
+                </a>
+                <a href="#" class="pending-card">
+                    <div class="pending-card-icon" style="background: #e2e8f0; color: #94a3b8;">📄</div>
+                    <div class="pending-card-info">
+                        <div class="pending-card-id">QJ-20241220-0013</div>
+                        <div class="pending-card-detail">保险杠支架 FR-2024 | 800件</div>
                     </div>
-                    <span class="pending-arrow">›</span>
-                </article>
+                    <span class="arrow-right">›</span>
+                </a>
             </div>
         </section>
     </main>
 
     <nav class="bottom-nav">
-        <div class="nav-item active">
-            <div class="nav-icon">🏠</div>
-            <span class="nav-text">首页</span>
-        </div>
-        <div class="nav-item">
-            <div class="nav-icon">📝</div>
-            <span class="nav-text">记录</span>
-        </div>
-        <div class="nav-item">
-            <div class="nav-icon">📊</div>
-            <span class="nav-text">统计</span>
-        </div>
-        <div class="nav-item">
-            <div class="nav-icon">👤</div>
-            <span class="nav-text">我的</span>
-        </div>
+        <a href="home.html" class="nav-item active">
+            <span class="nav-icon">🏠</span>
+            <span>首页</span>
+        </a>
+        <a href="records.html" class="nav-item">
+            <span class="nav-icon">📋</span>
+            <span>记录</span>
+        </a>
+        <a href="#" class="nav-item">
+            <span class="nav-icon">📈</span>
+            <span>统计</span>
+        </a>
+        <a href="#" class="nav-item">
+            <span class="nav-icon">👤</span>
+            <span>我的</span>
+        </a>
     </nav>
 
     <script>
-        const currentTime = document.getElementById('current-time');
-        const logoutButton = document.getElementById('logout-button');
-        const navItems = document.querySelectorAll('.nav-item');
-        const searchButton = document.getElementById('search-button');
-        const manualInput = document.getElementById('manual-input');
-        const scanAction = document.getElementById('scan-action');
-
         function updateTime() {
             const now = new Date();
-            const hours = String(now.getHours()).padStart(2, '0');
-            const minutes = String(now.getMinutes()).padStart(2, '0');
-            currentTime.textContent = `${hours}:${minutes}`;
+            const timeStr = now.getHours().toString().padStart(2, '0') + ':' +
+                          now.getMinutes().toString().padStart(2, '0');
+            document.getElementById('current-time').textContent = timeStr;
         }
-
-        setInterval(updateTime, 60000);
+        setInterval(updateTime, 1000);
         updateTime();
-
-        function checkLoginStatus() {
-            if (localStorage.getItem('loggedIn') !== 'true') {
-                window.location.href = 'index.html';
-            }
-        }
-
-        checkLoginStatus();
-
-        logoutButton.addEventListener('click', function() {
-            localStorage.removeItem('loggedIn');
-            window.location.href = 'index.html';
-        });
-
-        navItems.forEach(item => {
-            item.addEventListener('click', function() {
-                navItems.forEach(nav => nav.classList.remove('active'));
-                this.classList.add('active');
-            });
-        });
-
-        searchButton.addEventListener('click', function() {
-            const value = manualInput.value.trim();
-            if (value) {
-                alert(`搜索请检单: ${value}`);
-            }
-        });
-
-        manualInput.addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                searchButton.click();
-            }
-        });
-
-        scanAction.addEventListener('click', function() {
-            alert('扫描功能开发中...');
-        });
-
-        document.addEventListener('touchstart', function() {}, { passive: true });
     </script>
 </body>
 </html>

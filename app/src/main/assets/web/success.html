@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>提交结果</title>
+    <style>
+        :root {
+            --primary-color: #7c3aed;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --success-color: #22c55e;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, sans-serif; background: var(--bg-color); padding-bottom: 40px; }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #9333ea 100%);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            color: white;
+            position: sticky; top: 0; z-index: 100;
+        }
+        .back-btn { font-size: 1.5rem; margin-right: 12px; cursor: pointer; text-decoration: none; color: white; }
+        .header-title { font-size: 1.1rem; font-weight: 600; flex: 1; }
+
+        .success-banner {
+            background: white; padding: 40px 20px; text-align: center; margin-bottom: 12px;
+        }
+        .success-icon {
+            width: 64px; height: 64px; background: #dcfce7; color: var(--success-color);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-size: 2rem; margin: 0 auto 16px;
+        }
+        .success-title { font-size: 1.3rem; font-weight: 700; color: var(--success-color); margin-bottom: 8px; }
+        .success-subtitle { font-size: 0.9rem; color: var(--text-secondary); }
+
+        .content { padding: 12px; }
+        .section { background: white; border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        .section-header { display: flex; align-items: center; margin-bottom: 16px; gap: 8px; }
+        .section-icon { font-size: 1.2rem; }
+        .section-title { font-weight: 600; font-size: 1rem; color: var(--text-primary); }
+
+        .info-list { display: flex; flex-direction: column; gap: 12px; }
+        .info-item { display: flex; justify-content: space-between; font-size: 0.9rem; }
+        .info-label { color: var(--text-secondary); }
+        .info-value { color: var(--text-primary); font-weight: 500; }
+        .info-value.pass { color: var(--success-color); }
+        .info-value.defect { color: #ef4444; }
+
+        .api-card { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+        .api-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+        .api-status-icon { width: 36px; height: 36px; background: var(--success-color); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+        .api-title { font-weight: 600; color: #166534; font-size: 0.95rem; }
+        .api-subtitle { font-size: 0.8rem; color: #166534; opacity: 0.8; }
+
+        .api-details { background: white; border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+        .api-row { display: flex; justify-content: space-between; font-size: 0.85rem; }
+        .api-label { color: #64748b; }
+        .api-val { color: #1e293b; font-weight: 500; }
+        .status-pill { background: #dcfce7; color: #16a34a; padding: 2px 8px; border-radius: 4px; font-weight: 600; }
+        .tag-pill { background: #f1f5f9; color: #64748b; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; margin-left: 4px; }
+        .tag-pill.green { background: #dcfce7; color: #16a34a; }
+        .tag-pill.blue { background: #e0f2fe; color: #0284c7; }
+
+        .barcode-list { display: flex; flex-direction: column; gap: 8px; }
+        .barcode-item { display: flex; justify-content: space-between; align-items: center; background: #f8fafc; padding: 10px 12px; border-radius: 8px; font-size: 0.85rem; }
+        .barcode-sn { color: var(--text-primary); font-family: monospace; }
+        .barcode-tag { background: #dcfce7; color: #16a34a; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; }
+
+        .footer-action { padding: 12px; }
+        .home-btn {
+            background: var(--primary-color); color: white; padding: 14px; border-radius: 8px;
+            text-align: center; font-weight: 600; text-decoration: none; display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="home.html" class="back-btn">‹</a>
+        <div class="header-title">提交结果</div>
+    </div>
+
+    <div class="success-banner">
+        <div class="success-icon">✓</div>
+        <h2 class="success-title">检验提交成功</h2>
+        <p class="success-subtitle">ERP接口已调用，该批次可入库</p>
+    </div>
+
+    <div class="content">
+        <!-- 提交详情 -->
+        <section class="section">
+            <div class="section-header">
+                <span class="section-icon">📄</span>
+                <span class="section-title">提交详情</span>
+            </div>
+            <div class="info-list">
+                <div class="info-item"><span class="info-label">请检单号</span><span class="info-value">QJ-20241220-0015</span></div>
+                <div class="info-item"><span class="info-label">产品名称</span><span class="info-value">汽车门板内衬 LH-2024</span></div>
+                <div class="info-item"><span class="info-label">请检数量</span><span class="info-value">500 件</span></div>
+                <div class="info-item"><span class="info-label">不良数量</span><span class="info-value defect">12 件</span></div>
+                <div class="info-item"><span class="info-label">合格数量</span><span class="info-value pass">488 件</span></div>
+                <div class="info-item"><span class="info-label">提交时间</span><span class="info-value">2024-12-20 15:20:15</span></div>
+            </div>
+        </section>
+
+        <!-- ERP接口调用结果 -->
+        <div class="api-card">
+            <div class="api-header">
+                <div class="api-status-icon">✓</div>
+                <div>
+                    <div class="api-title">ERP修改接口调用成功</div>
+                    <div class="api-subtitle">不良数量已更新，检验标识已添加</div>
+                </div>
+            </div>
+            <div class="api-details">
+                <div class="api-row"><span class="api-label">接口地址</span><span class="api-val">/api/erp/inspection/update</span></div>
+                <div class="api-row"><span class="api-label">响应码</span><span class="api-val status-pill">200 OK</span></div>
+                <div class="api-row"><span class="api-label">检验标识</span><span><span class="tag-pill green">已检验</span></span></div>
+                <div class="api-row"><span class="api-label">入库状态</span><span><span class="tag-pill blue">可入库</span></span></div>
+            </div>
+        </div>
+
+        <!-- 条码检验标识 -->
+        <section class="section">
+            <div class="section-header">
+                <span class="section-icon">🪪</span>
+                <span class="section-title">条码检验标识</span>
+            </div>
+            <div class="barcode-list">
+                <div class="barcode-item"><span class="barcode-sn">BC20241220001</span><span class="barcode-tag">✓ 已检验</span></div>
+                <div class="barcode-item"><span class="barcode-sn">BC20241220002</span><span class="barcode-tag">✓ 已检验</span></div>
+                <div class="barcode-item"><span class="barcode-sn">BC20241220003</span><span class="barcode-tag">✓ 已检验</span></div>
+                <div class="barcode-item"><span class="barcode-sn">BC20241220004</span><span class="barcode-tag">✓ 已检验</span></div>
+                <div class="barcode-item"><span class="barcode-sn">BC20241220005</span><span class="barcode-tag">✓ 已检验</span></div>
+                <div class="barcode-item"><span class="barcode-sn">BC20241220006</span><span class="barcode-tag">✓ 已检验</span></div>
+            </div>
+        </section>
+
+        <div class="footer-action">
+            <a href="home.html" class="home-btn">返回首页</a>
+        </div>
+    </div>
+</body>
+</html>
