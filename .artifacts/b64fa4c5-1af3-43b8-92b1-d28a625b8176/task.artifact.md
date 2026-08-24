@@ -1,0 +1,14 @@
+- [x] Remove invalid `.lnk` files from `app/src/main/res`
+    - [x] Remove `res/Kingdee.BOS.MDSCommonLib.dll.lnk`
+    - [x] Remove `res/drawable/uicrx.lnk`
+    - [x] Remove `res/layout/DevExpress.XtraLayout.v22.1.dll.lnk`
+    - [x] Remove `res/mipmap-anydpi/FarPoint.Localization.dll.lnk`
+    - [x] Remove `res/mipmap-hdpi/NPOI.OOXML.dll.lnk`
+    - [x] Remove `res/mipmap-mdpi/Kingdee.BOS.Mobile.ServiceHelper.dll.lnk`
+    - [x] Remove `res/mipmap-xhdpi/Kingdee.BOS.KDSReportCommon.dll.lnk`
+    - [x] Remove `res/mipmap-xxhdpi/Kingdee.XT.Open.dll.lnk`
+    - [x] Remove `res/mipmap-xxxhdpi/TemporaryGeneratedFile_5937a670-0e60-4077-877b-f7221da3dda1.cs.lnk`
+    - [x] Remove `res/values/bltcn.lnk`
+    - [x] Remove `res/xml/Ben.HL.Bill.BusinessPlugIn.csproj.lnk`
+- [x] Verify build by running `./gradlew :app:packageDebugResources`
+- [x] Perform full build `./gradlew assembleDebug`

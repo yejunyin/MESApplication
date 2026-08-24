@@ -1,0 +1,3 @@
+- [x] Delete all `.lnk` files in the `app/src/main/res/` directory
+- [x] Delete all other `.lnk` files in the project
+- [x] Verify build by running `./gradlew :app:packageDebugResources`
