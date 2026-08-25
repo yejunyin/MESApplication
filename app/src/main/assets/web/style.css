@@ -1,0 +1,169 @@
+/* PDA 样式优化：高对比度、大按键、手机状态栏与异形屏安全区适配 */
+:root {
+  --pda-main: #409eff;
+  --pda-success: #67c23a;
+  --pda-warning: #e6a23c;
+  --pda-danger: #f56c6c;
+  --pda-bg: #f2f3f5;
+  --pda-card-bg: #ffffff;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--pda-bg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  user-select: none; /* 防止手持设备误触选中文字 */
+}
+
+.pda-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  /* 解决顶部手机时间、电量图标等状态栏遮挡问题 */
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  box-sizing: border-box;
+}
+
+/* 顶部导航与扫码快捷栏 */
+.pda-header {
+  background: #1f2d3d;
+  color: #fff;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pda-tabs {
+  display: flex;
+  background: #304156;
+  flex-shrink: 0;
+}
+
+.pda-tab-btn {
+  flex: 1;
+  padding: 12px 0;
+  text-align: center;
+  color: #bfcbd9;
+  font-weight: bold;
+  border: none;
+  background: transparent;
+  font-size: 15px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pda-tab-btn.active {
+  color: #fff;
+  background: var(--pda-main);
+}
+
+/* 快捷扫码输入框 */
+.scan-bar {
+  padding: 8px 10px;
+  background: #fff;
+  display: flex;
+  gap: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  flex-shrink: 0;
+}
+
+.scan-input {
+  flex: 1;
+  height: 38px;
+  border: 2px solid var(--pda-main);
+  border-radius: 4px;
+  padding: 0 10px;
+  font-size: 15px;
+  font-weight: bold;
+}
+
+/* 内容区域 */
+.pda-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+  touch-action: pan-y; /* 优化触控体验，保持纵向流畅滚动的同时允许手势检测 */
+}
+
+/* 工业卡片布局 */
+.pda-card {
+  background: var(--pda-card-bg);
+  border-radius: 6px;
+  padding: 10px;
+  margin-bottom: 8px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  border-left: 4px solid var(--pda-main);
+}
+
+.pda-card.ready { border-left-color: var(--pda-success); }
+.pda-card.warning { border-left-color: var(--pda-warning); }
+.pda-card.danger { border-left-color: var(--pda-danger); }
+
+.card-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+  font-size: 13px;
+}
+
+.card-title {
+  font-size: 15px;
+  font-weight: bold;
+  color: #303133;
+}
+
+.mono {
+  font-family: monospace;
+  font-weight: bold;
+}
+
+/* 进度条大触控化 */
+.progress-bar-bg {
+  height: 8px;
+  background: #e4e7ed;
+  border-radius: 4px;
+  overflow: hidden;
+  flex: 1;
+  margin-right: 8px;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: var(--pda-main);
+}
+
+/* PDA 大按钮触控优化 */
+.pda-btn {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 4px;
+  border: none;
+  font-weight: bold;
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+}
+.pda-btn-primary { background-color: var(--pda-main); }
+.pda-btn-success { background-color: var(--pda-success); }
+.pda-btn-danger { background-color: var(--pda-danger); }
+
+/* 弹窗适配 */
+.modal-mask {
+  position: fixed;
+  top:0; left:0; right:0; bottom:0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+.modal-body {
+  width: 90%;
+  background: #fff;
+  border-radius: 8px;
+  padding: 16px;
+}
