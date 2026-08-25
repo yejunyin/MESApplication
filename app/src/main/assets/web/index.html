@@ -1,410 +1,194 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta name="format-detection" content="telephone=no">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>MES调机系统</title>
-    <style>
-        :root {
-            --primary-color: #667eea;
-            --primary-light: #764ba2;
-            --bg-color: #f3f4f6;
-            --card-bg: #ffffff;
-            --text-primary: #1e293b;
-            --text-secondary: #64748b;
-            --border-radius: 16px;
-            --spacing-sm: 8px;
-            --spacing-md: 16px;
-            --spacing-lg: 24px;
-            --spacing-xl: 32px;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        html {
-            font-size: 14px;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-            background-color: var(--bg-color);
-            min-height: 100vh;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-        }
-
-        .login-screen {
-            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: var(--spacing-xl);
-            min-height: 100vh;
-            width: 100%;
-        }
-
-        .login-card {
-            background: var(--card-bg);
-            border-radius: var(--border-radius);
-            padding: var(--spacing-xl);
-            width: 100%;
-            max-width: 360px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-        }
-
-        .login-title {
-            font-size: 2rem;
-            font-weight: 700;
-            color: var(--text-primary);
-            text-align: center;
-            margin-bottom: var(--spacing-sm);
-        }
-
-        .login-subtitle {
-            font-size: 1rem;
-            color: var(--text-secondary);
-            text-align: center;
-            margin-bottom: var(--spacing-xl);
-        }
-
-        .form-group {
-            margin-bottom: var(--spacing-lg);
-        }
-
-        .form-label {
-            display: block;
-            font-size: 1rem;
-            font-weight: 500;
-            color: #334155;
-            margin-bottom: var(--spacing-sm);
-        }
-
-        .form-input {
-            width: 100%;
-            padding: var(--spacing-md);
-            border: 2px solid #e2e8f0;
-            border-radius: 12px;
-            font-size: 1.14rem;
-            transition: all 0.2s ease;
-            outline: none;
-            background: #f8fafc;
-        }
-
-        .form-input:focus {
-            border-color: var(--primary-color);
-            background: white;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-        }
-
-        .form-input.error {
-            border-color: #ef4444;
-        }
-
-        .password-container {
-            position: relative;
-        }
-
-        .password-toggle {
-            position: absolute;
-            right: var(--spacing-md);
-            top: 50%;
-            transform: translateY(-50%);
-            background: none;
-            border: none;
-            cursor: pointer;
-            font-size: 1.42rem;
-            color: var(--text-secondary);
-            transition: transform 0.2s ease;
-        }
-
-        .password-toggle:active {
-            transform: translateY(-50%) scale(0.95);
-        }
-
-        .error-message {
-            color: #ef4444;
-            font-size: 0.92rem;
-            margin-top: 6px;
-            display: none;
-        }
-
-        .error-message.show {
-            display: block;
-        }
-
-        .login-button {
-            width: 100%;
-            padding: calc(var(--spacing-md) + 2px);
-            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
-            color: white;
-            border: none;
-            border-radius: 12px;
-            font-size: 1.14rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            margin-top: var(--spacing-sm);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .login-button:active:not(:disabled) {
-            transform: scale(0.98);
-        }
-
-        .login-button:disabled {
-            opacity: 0.7;
-            cursor: not-allowed;
-        }
-
-        .loading-spinner {
-            display: none;
-            width: 1.42rem;
-            height: 1.42rem;
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            border-top-color: white;
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-        }
-
-        .login-button.loading .btn-text {
-            display: none;
-        }
-
-        .login-button.loading .loading-spinner {
-            display: block;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-
-        @media screen and (min-width: 320px) and (max-width: 374px) {
-            html {
-                font-size: 13px;
-            }
-            
-            .login-screen {
-                padding: var(--spacing-lg);
-            }
-            
-            .login-card {
-                padding: var(--spacing-lg);
-            }
-            
-            .login-title {
-                font-size: 1.71rem;
-            }
-            
-            .form-input {
-                padding: calc(var(--spacing-md) - 2px) var(--spacing-md);
-                font-size: 1rem;
-            }
-            
-            .login-button {
-                padding: var(--spacing-md);
-                font-size: 1rem;
-            }
-        }
-
-        @media screen and (min-width: 375px) and (max-width: 413px) {
-            html {
-                font-size: 14px;
-            }
-            
-            .login-screen {
-                padding: var(--spacing-xl);
-            }
-            
-            .login-card {
-                padding: var(--spacing-xl);
-            }
-            
-            .login-title {
-                font-size: 1.85rem;
-            }
-        }
-
-        @media screen and (min-width: 414px) and (max-width: 567px) {
-            html {
-                font-size: 15px;
-            }
-            
-            .login-screen {
-                padding: calc(var(--spacing-xl) + 8px);
-            }
-            
-            .login-card {
-                padding: calc(var(--spacing-xl) + 8px);
-                max-width: 380px;
-            }
-        }
-
-        @media screen and (min-width: 568px) and (max-width: 767px) {
-            html {
-                font-size: 16px;
-            }
-            
-            .login-screen {
-                padding: calc(var(--spacing-xl) + 16px);
-            }
-            
-            .login-card {
-                padding: calc(var(--spacing-xl) + 16px);
-                max-width: 400px;
-            }
-        }
-
-        @media screen and (min-width: 768px) {
-            html {
-                font-size: 16px;
-            }
-            
-            body {
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                max-width: 480px;
-                margin: 0 auto;
-                box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
-                min-height: 100vh;
-            }
-            
-            .login-screen {
-                padding: var(--spacing-xl);
-                min-height: auto;
-                height: 100vh;
-            }
-        }
-
-        @media screen and (min-width: 1024px) {
-            html {
-                font-size: 17px;
-            }
-            
-            body {
-                max-width: 520px;
-            }
-            
-            .login-card {
-                max-width: 420px;
-            }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>PDA 生产备料系统</title>
+  <link rel="stylesheet" href="https://unpkg.com/element-plus/dist/index.css">
+  <link rel="stylesheet" href="style.css">
+  <!-- Vue 3 & Element Plus -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <script src="https://unpkg.com/element-plus"></script>
 </head>
 <body>
-    <div class="login-screen">
-        <div class="login-card">
-            <h1 class="login-title">MES调机系统</h1>
-            <p class="login-subtitle">请登录您的账户</p>
-            
-            <div class="form-group">
-                <label class="form-label">用户名</label>
-                <input type="text" id="username" class="form-input" placeholder="请输入用户名" autocomplete="username">
-                <div id="username-error" class="error-message">用户名不能为空</div>
-            </div>
+<div
+        id="app"
+        class="pda-container"
+        @touchstart="handleTouchStart"
+        @touchend="handleTouchEnd"
+>
+  <!-- 顶部 Tab 切换 -->
+  <div class="pda-tabs">
+    <button class="pda-tab-btn" :class="{ active: activeView === 'tasks' }" @click="activeView = 'tasks'">
+      生产任务 ({{ pagedTasks.length }})
+    </button>
+    <button class="pda-tab-btn" :class="{ active: activeView === 'materials' }" @click="activeView = 'materials'">
+      备料明细
+    </button>
+  </div>
 
-            <div class="form-group">
-                <label class="form-label">密码</label>
-                <div class="password-container">
-                    <input type="password" id="password" class="form-input" placeholder="请输入密码" autocomplete="current-password">
-                    <button type="button" class="password-toggle" id="password-toggle">👁️</button>
-                </div>
-                <div id="password-error" class="error-message">密码不能为空</div>
-            </div>
+  <!-- 顶部通用高频扫码枪输入框 -->
+  <div class="scan-bar">
+    <input
+            ref="scanInputRef"
+            v-model="scanCode"
+            class="scan-input"
+            placeholder="点击此处或直接使用 PDA 扫码..."
+            @keydown.enter="handleGlobalScan"
+    />
+    <el-button type="primary" @click="handleGlobalScan">解析</el-button>
+  </div>
 
-            <button type="button" class="login-button" id="login-button">
-                <span class="btn-text">登录</span>
-                <div class="loading-spinner"></div>
-            </button>
-        </div>
+  <!-- 视图 1：生产任务列表 (卡片流) -->
+  <div v-if="activeView === 'tasks'" class="pda-content">
+    <!-- 极简筛选栏 -->
+    <div style="display: flex; gap: 8px; margin-bottom: 8px; align-items: center;">
+      <!-- 固定下拉框宽度，避免压缩 -->
+      <el-select
+              v-model="filters.status"
+              placeholder="状态"
+              size="small"
+              style="width: 110px; flex-shrink: 0;"
+              @change="loadFilteredTasks"
+      >
+        <el-option label="全部" value="all" />
+        <el-option label="待备料" value="pending" />
+        <el-option label="缺料" value="calling" />
+      </el-select>
+
+      <!-- 搜索框自动占据剩余空间 -->
+      <el-input
+              v-model="filters.search"
+              placeholder="搜索单号/产品"
+              size="small"
+              clearable
+              style="flex: 1;"
+              @keydown.enter="loadFilteredTasks"
+      />
     </div>
 
-    <script>
-        const usernameInput = document.getElementById('username');
-        const passwordInput = document.getElementById('password');
-        const loginButton = document.getElementById('login-button');
-        const passwordToggle = document.getElementById('password-toggle');
-        const usernameError = document.getElementById('username-error');
-        const passwordError = document.getElementById('password-error');
+    <!-- 任务卡片 -->
+    <div
+            v-for="task in pagedTasks"
+            :key="task.id"
+            class="pda-card"
+            @click="goToTaskDetail(task.id)"
+    >
+      <div class="card-row">
+        <span class="card-title mono">{{ task.id }}</span>
+        <el-tag size="small" :type="priorityTagTypeByNum(task.schedulepriority)">
+          {{ priorityLabelByNum(task.schedulepriority) }}
+        </el-tag>
+      </div>
+      <div class="card-row" style="color: #606266; font-size: 14px; font-weight: 500;">
+        {{ task.product_name }}
+      </div>
+      <div class="card-row">
+        <span>数量: <b>{{ task.quantity }} {{ task.unit }}</b></span>
+        <span>车间/线: {{ task.workshop || '-' }}/{{ task.line || '-' }}</span>
+      </div>
+      <!-- 备料进度条 -->
+      <div class="card-row" style="margin-top: 6px;">
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" :style="{ width: task.progress + '%', backgroundColor: progressColor(task.progress) }"></div>
+        </div>
+        <span class="mono" style="font-size: 12px;">{{ task.progress }}%</span>
+      </div>
+    </div>
+  </div>
 
-        passwordToggle.addEventListener('click', function() {
-            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
-            passwordInput.setAttribute('type', type);
-            this.textContent = type === 'password' ? '👁️' : '🙈';
-        });
+  <!-- 视图 2：备料明细 -->
+  <div v-else-if="activeView === 'materials'" class="pda-content">
+    <!-- 选择任务下拉框 -->
+    <div style="margin-bottom: 8px;">
+      <el-select v-model="selectedTaskId" placeholder="选择或扫码锁定任务" style="width: 100%" @change="loadMaterials">
+        <el-option
+                v-for="t in tasksWithComputed"
+                :key="t.id"
+                :label="`${t.id} - ${t.product_name}`"
+                :value="t.id"
+        />
+      </el-select>
+    </div>
 
-        function showError(element, message) {
-            element.textContent = message;
-            element.classList.add('show');
-        }
+    <div v-if="!taskDetail" class="empty-state" style="text-align: center; padding: 40px 0; color: #909399;">
+      请在上方选择任务或直接扫物料/工单条码
+    </div>
 
-        function hideError(element) {
-            element.classList.remove('show');
-        }
+    <template v-else>
+      <!-- 当前任务概要卡片 -->
+      <div class="pda-card" style="background: #eef5fe; border-left-color: #409eff;">
+        <div class="card-row">
+          <b style="font-size: 15px;">{{ taskDetail.product_name }}</b>
+        </div>
+        <div class="card-row" style="font-size: 12px; color: #606266;">
+          <span>单号: <span class="mono">{{ taskDetail.id }}</span></span>
+          <span>计划: {{ taskDetail.quantity }}{{ taskDetail.unit }}</span>
+        </div>
+      </div>
 
-        function validateForm() {
-            let isValid = true;
-            
-            if (!usernameInput.value.trim()) {
-                showError(usernameError, '用户名不能为空');
-                usernameInput.classList.add('error');
-                isValid = false;
-            } else {
-                hideError(usernameError);
-                usernameInput.classList.remove('error');
-            }
+      <!-- 物料明细卡片列表 -->
+      <div
+              v-for="mat in taskDetail.materials"
+              :key="mat.id"
+              class="pda-card"
+              :class="mat.status === 'ready' ? 'ready' : (mat.required_qty - mat.prepared_qty > 0 ? 'danger' : '')"
+      >
+        <div class="card-row">
+          <span class="mono" style="font-size: 14px; font-weight: bold;">{{ mat.material_code }}</span>
+          <el-tag size="small" :type="statusTagType(mat.status)">{{ statusLabel(mat.status) }}</el-tag>
+        </div>
+        <div class="card-row" style="font-size: 13px; font-weight: 500;">
+          {{ mat.material_name }}
+        </div>
+        <div class="card-row" style="font-size: 12px; margin: 4px 0;">
+          <span>需: <b>{{ mat.required_qty }}</b> | 已备: <b>{{ mat.prepared_qty }}</b></span>
+          <span style="color: var(--pda-danger); font-weight: bold;" v-if="mat.required_qty - mat.prepared_qty > 0">
+              缺: {{ mat.required_qty - mat.prepared_qty }} {{ mat.unit }}
+            </span>
+        </div>
 
-            if (!passwordInput.value.trim()) {
-                showError(passwordError, '密码不能为空');
-                passwordInput.classList.add('error');
-                isValid = false;
-            } else {
-                hideError(passwordError);
-                passwordInput.classList.remove('error');
-            }
+        <!-- 触控大按钮组 -->
+        <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px;">
+          <button
+                  v-if="mat.status !== 'ready'"
+                  class="pda-btn pda-btn-success"
+                  @click="openPrepareModal(mat)"
+          >备齐</button>
+          <button
+                  v-if="mat.required_qty - mat.prepared_qty > 0"
+                  class="pda-btn pda-btn-danger"
+                  @click="openCallModal(mat)"
+          >叫料</button>
+        </div>
+      </div>
+    </template>
+  </div>
 
-            return isValid;
-        }
+  <!-- 备齐确认弹窗 -->
+  <el-dialog v-model="prepareModalVisible" title="确认备齐" width="90%" center append-to-body>
+    <el-form label-position="top">
+      <el-form-item label="物料名称">
+        <el-input :value="prepareContext?.material_name" disabled />
+      </el-form-item>
+      <el-form-item label="本次备料数量">
+        <el-input-number v-model="prepareForm.qty" :min="1" style="width: 100%" size="large" />
+      </el-form-item>
+      <el-form-item label="备料员">
+        <!--el-input v-model="prepareForm.preparer" placeholder="输入备料员姓名" size="large" /-->
+        <el-input v-model="备料员" placeholder="输入备料员姓名" size="large" />
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <div style="display: flex; gap: 10px;">
+        <el-button style="flex: 1;" size="large" @click="prepareModalVisible = false">取消</el-button>
+        <el-button style="flex: 1;" type="success" size="large" @click="confirmPrepare">确认备齐</el-button>
+      </div>
+    </template>
+  </el-dialog>
+</div>
 
-        function showLoading() {
-            loginButton.disabled = true;
-            loginButton.classList.add('loading');
-        }
-
-        function hideLoading() {
-            loginButton.disabled = false;
-            loginButton.classList.remove('loading');
-        }
-
-        loginButton.addEventListener('click', function() {
-            if (!validateForm()) {
-                return;
-            }
-
-            showLoading();
-
-            setTimeout(function() {
-                hideLoading();
-                localStorage.setItem('loggedIn', 'true');
-                window.location.href = 'home.html';
-            }, 1500);
-        });
-
-        if (localStorage.getItem('loggedIn') === 'true') {
-            window.location.href = 'home.html';
-        }
-
-        document.addEventListener('touchstart', function() {}, { passive: true });
-    </script>
+<script src="config.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

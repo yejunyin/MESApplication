@@ -1,3 +1,4 @@
-- [x] Delete all `.lnk` files in the `app/src/main/res/` directory
-- [x] Delete all other `.lnk` files in the project
-- [x] Verify build by running `./gradlew :app:packageDebugResources`
+- [x] Enable `usesCleartextTraffic` in `AndroidManifest.xml`
+- [x] Add `WebViewClient` and debug settings in `MainActivity.kt`
+- [/] Verify build and deploy
+- [ ] Check Logcat for network errors
