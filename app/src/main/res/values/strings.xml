@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">MES Application</string>
+    <string name="app_name">MES备料系统</string>
     <string name="login_title">MES 系统</string>
     <string name="login_subtitle">制造执行系统</string>
     <string name="login_username">账号</string>

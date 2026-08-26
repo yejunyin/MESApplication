@@ -155,11 +155,11 @@
                   class="pda-btn pda-btn-success"
                   @click="openPrepareModal(mat)"
           >备齐</button>
-          <button
+          <!--button
                   v-if="mat.required_qty - mat.prepared_qty > 0"
                   class="pda-btn pda-btn-danger"
                   @click="openCallModal(mat)"
-          >叫料</button>
+          >叫料</button-->
         </div>
       </div>
     </template>
@@ -175,8 +175,7 @@
         <el-input-number v-model="prepareForm.qty" :min="1" style="width: 100%" size="large" />
       </el-form-item>
       <el-form-item label="备料员">
-        <!--el-input v-model="prepareForm.preparer" placeholder="输入备料员姓名" size="large" /-->
-        <el-input v-model="备料员" placeholder="输入备料员姓名" size="large" />
+        <el-input v-model="prepareForm.preparer" placeholder="输入备料员姓名" size="large" />
       </el-form-item>
     </el-form>
     <template #footer>

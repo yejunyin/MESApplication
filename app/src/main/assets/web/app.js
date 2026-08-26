@@ -214,8 +214,11 @@ const app = createApp({
       prepareModalVisible.value = true;
     };
 
+
     const confirmPrepare = async () => {
       const m = prepareContext.value;
+      // 兜底逻辑：若 preparer 为空，则默认使用 '备料员'
+      const preparer = prepareForm.value.preparer?.trim() || '备料员';
       if (!m) return;
       const qty = prepareForm.value.qty;
       if (!qty || qty <= 0) {
@@ -223,7 +226,7 @@ const app = createApp({
         return;
       }
       try {
-        await materialCallApi.prepareMaterial(m.id, { qty, preparer: prepareForm.value.preparer });
+        await materialCallApi.prepareMaterial(m.id, { qty, preparer });
         ElementPlus.ElMessage.success(`物料 [${m.material_name}] 备齐确认成功！`);
         prepareModalVisible.value = false;
 
