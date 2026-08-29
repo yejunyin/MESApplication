@@ -12,7 +12,7 @@ const app = createApp({
     const prepareModalVisible = ref(false);
     const prepareContext = ref(null);
 
-    const filters = ref({ status: 'active', search: '', workshop: 'all' });
+    const filters = ref({ status: 'all', search: '', workshop: 'all' });
     const prepareForm = ref({ qty: 1, preparer: '' });
 
     // 手势滑动切换 Tab 逻辑相关坐标记录

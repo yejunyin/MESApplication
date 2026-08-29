@@ -1,0 +1,4 @@
+- `[x]` Disable WebView cache in `MainActivity.kt`
+- `[x]` Replace `el-select` in Materials view in `index.html`
+- `[x]` Add versioning to assets in `index.html`
+- `[/]` Rebuild and verify (Uninstall recommended)

@@ -44,13 +44,14 @@ class MainActivity : AppCompatActivity() {
         webSettings.allowUniversalAccessFromFileURLs = true
         webSettings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
         webSettings.databaseEnabled = false
-        webSettings.cacheMode = WebSettings.LOAD_DEFAULT
+        webSettings.cacheMode = WebSettings.LOAD_NO_CACHE
         webSettings.useWideViewPort = true
         webSettings.loadWithOverviewMode = true
         webSettings.setSupportZoom(true)
         webSettings.builtInZoomControls = true
         webSettings.displayZoomControls = false
 
-        webView.loadUrl("file:///android_asset/web/index.html")
+        val url = "file:///android_asset/web/index.html?t=" + System.currentTimeMillis()
+        webView.loadUrl(url)
     }
 }

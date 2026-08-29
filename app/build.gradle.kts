@@ -8,7 +8,7 @@ android {
 
     defaultConfig {
         applicationId = "com.example.mesapplication"
-        minSdk = 28
+        minSdk = 25
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
