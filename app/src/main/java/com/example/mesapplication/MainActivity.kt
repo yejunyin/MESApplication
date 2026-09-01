@@ -1,14 +1,15 @@
 package com.example.mesapplication
 
-import android.app.AlertDialog
 import android.app.DownloadManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Environment
+import android.provider.Settings
 import android.util.Log
 import android.view.GestureDetector
 import android.view.KeyEvent
@@ -22,6 +23,7 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
@@ -105,6 +107,9 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
+        // 启动时清理旧的更新包
+        cleanupUpdateFile()
+
         webView = findViewById(R.id.webView)
         WebView.setWebContentsDebuggingEnabled(true)
 
@@ -185,10 +190,14 @@ class MainActivity : AppCompatActivity() {
     override fun onPause() {
         super.onPause()
         unregisterReceiver(scanReceiver)
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
         try {
             unregisterReceiver(downloadReceiver)
         } catch (e: Exception) {
-            // Ignore
+            // Ignore if not registered
         }
     }
 
@@ -305,25 +314,41 @@ class MainActivity : AppCompatActivity() {
 
     private fun startDownload() {
         try {
-            val downloadUrl = UPDATE_BASE_URL + serverApkName
+            val downloadUrl = UPDATE_BASE_URL + serverApkName.trim()
+            Log.d("Download", "Starting download from: $downloadUrl")
+            
+            val dm = getSystemService(DOWNLOAD_SERVICE) as? DownloadManager
+            if (dm == null) {
+                Log.e("Download", "DownloadManager not available")
+                Toast.makeText(this, "系统下载器不可用", Toast.LENGTH_SHORT).show()
+                return
+            }
+
             val request = DownloadManager.Request(Uri.parse(downloadUrl))
+            // 确保网络权限已在 Manifest 声明，否则此处可能闪退
             request.setAllowedNetworkTypes(DownloadManager.Request.NETWORK_WIFI or DownloadManager.Request.NETWORK_MOBILE)
-            request.setTitle("MES备料系统更新")
-            request.setDescription("正在下载安装包...")
+            request.setTitle("MES系统更新")
+            request.setDescription("正在下载新版本安装包...")
             request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
             
-            // 下载到公共 Download 目录下的子文件夹
+            // 部分 PDA 设备对 MIME 类型敏感，确保正确
+            request.setMimeType("application/vnd.android.package-archive")
+            
+            // 使用应用私有目录，无需申请外部存储写权限 (API 19+)
             val destinationFile = File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "app-update.apk")
-            if (destinationFile.exists()) destinationFile.delete()
+            if (destinationFile.exists()) {
+                destinationFile.delete()
+            }
             
             request.setDestinationUri(Uri.fromFile(destinationFile))
 
-            val dm = getSystemService(DOWNLOAD_SERVICE) as DownloadManager
             downloadId = dm.enqueue(request)
+            Log.d("Download", "Enqueued with ID: $downloadId")
             Toast.makeText(this, "正在后台下载更新...", Toast.LENGTH_LONG).show()
         } catch (e: Exception) {
             Log.e("Download", "Start download failed: ${e.message}")
-            Toast.makeText(this, "启动下载失败，请检查网络", Toast.LENGTH_SHORT).show()
+            e.printStackTrace()
+            Toast.makeText(this, "启动下载失败: ${e.message}", Toast.LENGTH_LONG).show()
         }
     }
 
@@ -345,10 +370,47 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
+    /**
+     * 清理下载目录中的更新安装包
+     */
+    private fun cleanupUpdateFile() {
+        try {
+            val apkFile = File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "app-update.apk")
+            if (apkFile.exists()) {
+                val deleted = apkFile.delete()
+                Log.d("UpdateCleanup", "Stale APK found and deleted: $deleted")
+            }
+        } catch (e: Exception) {
+            Log.e("UpdateCleanup", "Failed to cleanup: ${e.message}")
+        }
+    }
+
     private fun installApk() {
         val apkFile = File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "app-update.apk")
-        if (!apkFile.exists()) return
+        if (!apkFile.exists()) {
+            Log.e("Install", "APK file not found at: ${apkFile.absolutePath}")
+            return
+        }
 
+        // 1. Android 8.0+ 权限检查
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            if (!packageManager.canRequestPackageInstalls()) {
+                Log.w("Install", "No permission to install unknown apps. Redirecting to settings...")
+                AlertDialog.Builder(this)
+                    .setTitle("需要安装权限")
+                    .setMessage("为了完成系统更新，请在随后的设置页面中开启“允许安装未知应用”权限。")
+                    .setPositiveButton("去设置") { _, _ ->
+                        val intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
+                        intent.data = Uri.parse("package:$packageName")
+                        startActivity(intent)
+                    }
+                    .setNegativeButton("取消", null)
+                    .show()
+                return
+            }
+        }
+
+        // 2. 执行安装意图
         val intent = Intent(Intent.ACTION_VIEW)
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -357,10 +419,11 @@ class MainActivity : AppCompatActivity() {
         intent.setDataAndType(uri, "application/vnd.android.package-archive")
         
         try {
+            Log.d("Install", "Starting installation prompt for: $uri")
             startActivity(intent)
         } catch (e: Exception) {
             Log.e("Install", "Install failed: ${e.message}")
-            Toast.makeText(this, "安装失败，请手动到下载目录安装", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "唤起安装失败，请手动安装: ${apkFile.name}", Toast.LENGTH_LONG).show()
         }
     }
 }

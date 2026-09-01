@@ -180,8 +180,17 @@ const app = createApp({
 
     // ============== 核心扫码逻辑 ==============
     const handleGlobalScan = async () => {
-      const code = scanCode.value.trim();
+      let code = scanCode.value.trim();
       if (!code) return;
+
+      // 解析逻辑：如果包含 || 分隔符，取第一段作为有效编码
+      if (code.includes('||')) {
+        const parts = code.split('||');
+        if (parts.length > 0) {
+          code = parts[0].trim();
+          console.log('解析复杂条码:', scanCode.value, '->', code);
+        }
+      }
 
       // 1. 优先匹配：扫描的是任务单号/工单号
       const matchedTask = tasks.value.find(t => t.id === code || t.order_no === code);
