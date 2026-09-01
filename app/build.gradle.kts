@@ -1,5 +1,31 @@
+import java.util.Properties
+import java.io.FileInputStream
+import java.io.FileOutputStream
+
 plugins {
     alias(libs.plugins.android.application)
+}
+
+// 版本号自动管理逻辑
+val versionPropsFile = file("version.properties")
+val versionProps = Properties()
+if (versionPropsFile.exists()) {
+    FileInputStream(versionPropsFile).use { versionProps.load(it) }
+} else {
+    versionProps["VERSION_CODE"] = "1"
+}
+
+// 只有在执行 assemble 或 bundle 相关任务时才自增
+val isBuildJob = gradle.startParameter.taskNames.any { 
+    it.contains("assemble") || it.contains("bundle") || it.contains("Package") 
+}
+
+var currentVersionCode = versionProps["VERSION_CODE"].toString().toInt()
+if (isBuildJob) {
+    currentVersionCode++
+    versionProps["VERSION_CODE"] = currentVersionCode.toString()
+    FileOutputStream(versionPropsFile).use { versionProps.store(it, "Auto-incremented by build script") }
+    println(">>> Build detected: VersionCode auto-incremented to $currentVersionCode")
 }
 
 android {
@@ -10,8 +36,8 @@ android {
         applicationId = "com.example.mesapplication"
         minSdk = 25
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = currentVersionCode
+        versionName = "1.0.$currentVersionCode"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

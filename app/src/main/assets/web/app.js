@@ -277,6 +277,18 @@ const app = createApp({
         }
       };
 
+      // 注册原生返回手势回调
+      window.onNativeBack = () => {
+        console.log('JS 收到原生返回手势');
+        if (prepareModalVisible.value) {
+          // 如果弹窗开启，先关闭弹窗
+          prepareModalVisible.value = false;
+        } else if (activeView.value === 'materials') {
+          // 如果在备料明细界面，返回任务列表
+          activeView.value = 'tasks';
+        }
+      };
+
       // 保持扫码输入框聚焦
       setInterval(() => {
         if (document.activeElement?.tagName !== 'INPUT' &&
