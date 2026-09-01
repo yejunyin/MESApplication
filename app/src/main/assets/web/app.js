@@ -260,12 +260,32 @@ const app = createApp({
     // 页面初始化
     onMounted(() => {
       loadTasksFromApi();
+
+      // 注册原生扫码回调
+      window.onNativeScan = (code) => {
+        if (code) {
+          console.log('JS 收到扫码:', code);
+          // 视觉反馈：在网页上也弹出一个消息，确认桥接成功
+          if (window.ElementPlus) {
+            ElementPlus.ElMessage.success({
+              message: '扫码接入成功: ' + code,
+              duration: 1500
+            });
+          }
+          scanCode.value = code.trim();
+          handleGlobalScan();
+        }
+      };
+
       // 保持扫码输入框聚焦
       setInterval(() => {
-        if (document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+        if (document.activeElement?.tagName !== 'INPUT' &&
+            document.activeElement?.tagName !== 'TEXTAREA' &&
+            !prepareModalVisible.value // 弹窗开启时不强制夺取焦点
+        ) {
           scanInputRef.value?.focus();
         }
-      }, 3000);
+      }, 1000);
     });
 
     // 辅助工具函数

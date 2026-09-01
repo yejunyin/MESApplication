@@ -1,0 +1,4 @@
+- [x] 修改 `MainActivity.kt` 实现多 Action 监听与 `onNewIntent` 兼容
+- [x] 移除广播过滤中的 Category 限制
+- [x] 增加注册成功反馈 Toast
+- [ ] 验证修复效果 (安装并确认“就绪”弹窗，测试扫码)
