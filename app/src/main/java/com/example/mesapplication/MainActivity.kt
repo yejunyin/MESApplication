@@ -40,7 +40,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var gestureDetector: GestureDetector
     
     // 更新配置
-    private val UPDATE_BASE_URL = "http://192.168.110.56:80/K3Cloud/Download/"
+    private val UPDATE_BASE_URL = "http://192.168.1.155:3000/Download/"
     private val UPDATE_JSON_URL = UPDATE_BASE_URL + "output-metadata.json"
     private var serverApkName: String = "app-debug.apk" // 默认名称
     private var downloadId: Long = -1L

@@ -33,7 +33,7 @@
             ref="scanInputRef"
             v-model="scanCode"
             class="scan-input"
-            placeholder="点击此处或直接使用 PDA 扫码..."
+            placeholder="使用 PDA 扫码或手动输入..."
             @keydown.enter="handleGlobalScan"
     />
     <el-button type="primary" @click="handleGlobalScan">解析</el-button>
@@ -103,24 +103,6 @@
   <!-- 视图 2：备料明细 -->
   <div v-else-if="activeView === 'materials'" class="pda-content">
     <!-- 选择任务下拉框 (原生化) -->
-    <div style="margin-bottom: 8px;">
-      <div class="native-select-wrapper" style="width: 100%;">
-        <select
-                v-model="selectedTaskId"
-                class="native-select"
-                @change="loadMaterials(selectedTaskId)"
-        >
-          <option value="" disabled selected>选择或扫码锁定任务</option>
-          <option
-                  v-for="t in tasksWithComputed"
-                  :key="t.id"
-                  :value="t.id"
-          >
-            {{ t.id }} - {{ t.product_name }}
-          </option>
-        </select>
-      </div>
-    </div>
 
     <div v-if="!taskDetail" class="empty-state" style="text-align: center; padding: 40px 0; color: #909399;">
       请在上方选择任务或直接扫物料/工单条码

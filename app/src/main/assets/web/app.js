@@ -288,16 +288,6 @@ const app = createApp({
           activeView.value = 'tasks';
         }
       };
-
-      // 保持扫码输入框聚焦
-      setInterval(() => {
-        if (document.activeElement?.tagName !== 'INPUT' &&
-            document.activeElement?.tagName !== 'TEXTAREA' &&
-            !prepareModalVisible.value // 弹窗开启时不强制夺取焦点
-        ) {
-          scanInputRef.value?.focus();
-        }
-      }, 1000);
     });
 
     // 辅助工具函数
