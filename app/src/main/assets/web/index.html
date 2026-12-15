@@ -3,184 +3,176 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>PDA 生产备料系统</title>
-  <link rel="stylesheet" href="https://unpkg.com/element-plus/dist/index.css">
-  <link rel="stylesheet" href="style.css?v=1.2">
-  <!-- Vue 3 & Element Plus -->
-  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
-  <script src="https://unpkg.com/element-plus"></script>
+  <title>MES 生产系统</title>
+  <link rel="stylesheet" href="style.css?v=2.0">
+  <style>
+    /* 入口页专属样式 */
+    .home-container {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      padding: 24px 16px;
+      box-sizing: border-box;
+      background: linear-gradient(180deg, #f2f3f5 0%, #e4e7ed 100%);
+    }
+    .home-header {
+      text-align: center;
+      padding: 16px 0 32px;
+    }
+    .home-header h1 {
+      margin: 0;
+      font-size: 24px;
+      color: #303133;
+      font-weight: bold;
+    }
+    .home-header p {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: #909399;
+    }
+    .home-btn-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+    }
+    .home-btn {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: #fff;
+      border-radius: 12px;
+      padding: 24px 20px;
+      text-decoration: none;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      border-left: 5px solid var(--pda-main);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .home-btn:active {
+      transform: scale(0.97);
+      box-shadow: 0 1px 6px rgba(0,0,0,0.12);
+    }
+    .home-btn.call { border-left-color: var(--pda-main); }
+    .home-btn.check { border-left-color: var(--pda-success); }
+    .home-btn.danger { border-left-color: var(--pda-danger); }
+    .home-btn.warning { border-left-color: var(--pda-warning); }
+
+    .home-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      flex-shrink: 0;
+      color: #fff;
+      background: var(--pda-main);
+    }
+    .home-btn.call .home-icon { background: var(--pda-main); }
+    .home-btn.check .home-icon { background: var(--pda-success); }
+    .home-btn.danger .home-icon { background: var(--pda-danger); }
+    .home-btn.warning .home-icon { background: var(--pda-warning); }
+
+    .home-info { flex: 1; }
+    .home-title {
+      font-size: 18px;
+      font-weight: bold;
+      color: #303133;
+      margin-bottom: 4px;
+    }
+    .home-desc {
+      font-size: 13px;
+      color: #909399;
+      line-height: 1.4;
+    }
+    .home-arrow {
+      font-size: 24px;
+      color: #c0c4cc;
+    }
+    .home-footer {
+      text-align: center;
+      color: #c0c4cc;
+      font-size: 11px;
+      padding-top: 24px;
+    }
+    .home-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      margin-bottom: 8px;
+    }
+    .home-user {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #606266;
+    }
+    .home-user b { color: #1e40af; }
+    .home-logout {
+      background: transparent;
+      border: 1px solid #909399;
+      border-radius: 6px;
+      padding: 4px 12px;
+      font-size: 12px;
+      color: #606266;
+      cursor: pointer;
+    }
+    .home-logout:active { background: #e4e7ed; }
+  </style>
 </head>
 <body>
-<div
-        id="app"
-        class="pda-container"
-        @touchstart="handleTouchStart"
-        @touchend="handleTouchEnd"
->
-  <!-- 顶部 Tab 切换 -->
-  <div class="pda-tabs">
-    <button class="pda-tab-btn" :class="{ active: activeView === 'tasks' }" @click="activeView = 'tasks'">
-      生产任务 ({{ pagedTasks.length }})
-    </button>
-    <button class="pda-tab-btn" :class="{ active: activeView === 'materials' }" @click="activeView = 'materials'">
-      备料明细
-    </button>
+<div class="home-container">
+  <div class="home-topbar">
+    <div class="home-user">👤 当前用户：<b id="userRealName">—</b></div>
+    <button class="home-logout" id="btnLogout">退出登录</button>
   </div>
 
-  <!-- 顶部通用高频扫码枪输入框 -->
-  <div class="scan-bar">
-    <input
-            ref="scanInputRef"
-            v-model="scanCode"
-            class="scan-input"
-            placeholder="使用 PDA 扫码或手动输入..."
-            @keydown.enter="handleGlobalScan"
-    />
-    <el-button type="primary" @click="handleGlobalScan">解析</el-button>
+  <div class="home-header">
+    <h1>MES 生产系统</h1>
+    <p>车间现场作业入口</p>
   </div>
 
-  <!-- 视图 1：生产任务列表 (卡片流) -->
-  <div v-if="activeView === 'tasks'" class="pda-content">
-    <!-- 极简筛选栏 -->
-    <div class="filter-bar">
-      <!-- 使用原生 Select 解决 WebView 兼容性问题，并增加 PDA 样式 -->
-      <div class="native-select-wrapper">
-        <select
-                v-model="filters.status"
-                class="native-select"
-                @change="loadFilteredTasks"
-        >
-          <option value="all">全部任务</option>
-          <option value="pending">待备料</option>
-          <option value="calling">缺料中</option>
-        </select>
+  <div class="home-btn-grid">
+    <a href="material-call/index.html" class="home-btn call">
+      <div class="home-icon">📦</div>
+      <div class="home-info">
+        <div class="home-title">物料呼叫</div>
+        <div class="home-desc">生产任务 / 备料明细 / 叫料推送</div>
       </div>
+      <div class="home-arrow">›</div>
+    </a>
 
-      <!-- 搜索框自动占据剩余空间 -->
-      <el-input
-              v-model="filters.search"
-              placeholder="搜索单号/产品"
-              clearable
-              style="flex: 1;"
-              @keydown.enter="loadFilteredTasks"
-      >
-        <template #prefix>
-          <i class="el-icon-search"></i>
-        </template>
-      </el-input>
-    </div>
-
-    <!-- 任务卡片 -->
-    <div
-            v-for="task in pagedTasks"
-            :key="task.id"
-            class="pda-card"
-            @click="goToTaskDetail(task.id)"
-    >
-      <div class="card-row">
-        <span class="card-title mono">{{ task.id }}</span>
-        <el-tag size="small" :type="priorityTagTypeByNum(task.schedulepriority)">
-          {{ priorityLabelByNum(task.schedulepriority) }}
-        </el-tag>
+    <a href="check-report/index.html" class="home-btn check">
+      <div class="home-icon">✅</div>
+      <div class="home-info">
+        <div class="home-title">检验录入</div>
+        <div class="home-desc">录入检验数量与不良数量，自动累加</div>
       </div>
-      <div class="card-row" style="color: #606266; font-size: 14px; font-weight: 500;">
-        {{ task.product_name }}
-      </div>
-      <div class="card-row">
-        <span>数量: <b>{{ task.quantity }} </b></span>
-        <span>车间/线: {{ task.workshop || '-' }}/{{ task.line || '-' }}</span>
-      </div>
-      <!-- 备料进度条 -->
-      <div class="card-row" style="margin-top: 6px;">
-        <div class="progress-bar-bg">
-          <div class="progress-bar-fill" :style="{ width: task.progress + '%', backgroundColor: progressColor(task.progress) }"></div>
-        </div>
-        <span class="mono" style="font-size: 12px;">{{ task.progress }}%</span>
-      </div>
-    </div>
+      <div class="home-arrow">›</div>
+    </a>
   </div>
 
-  <!-- 视图 2：备料明细 -->
-  <div v-else-if="activeView === 'materials'" class="pda-content">
-    <!-- 选择任务下拉框 (原生化) -->
-
-    <div v-if="!taskDetail" class="empty-state" style="text-align: center; padding: 40px 0; color: #909399;">
-      请在上方选择任务或直接扫物料/工单条码
-    </div>
-
-    <template v-else>
-      <!-- 当前任务概要卡片 -->
-      <div class="pda-card" style="background: #eef5fe; border-left-color: #409eff;">
-        <div class="card-row">
-          <b style="font-size: 15px;">{{ taskDetail.product_name }}</b>
-        </div>
-        <div class="card-row" style="font-size: 12px; color: #606266;">
-          <span>单号: <span class="mono">{{ taskDetail.id }}</span></span>
-          <span>计划: {{ taskDetail.quantity }}{{ taskDetail.unit }}</span>
-        </div>
-      </div>
-
-      <!-- 物料明细卡片列表 -->
-      <div
-              v-for="mat in taskDetail.materials"
-              :key="mat.id"
-              class="pda-card"
-              :class="mat.status === 'ready' ? 'ready' : (mat.required_qty - mat.prepared_qty > 0 ? 'danger' : '')"
-      >
-        <div class="card-row">
-          <span class="mono" style="font-size: 14px; font-weight: bold;">{{ mat.material_code }}</span>
-          <el-tag size="small" :type="statusTagType(mat.status)">{{ statusLabel(mat.status) }}</el-tag>
-        </div>
-        <div class="card-row" style="font-size: 13px; font-weight: 500;">
-          {{ mat.material_name }}
-        </div>
-        <div class="card-row" style="font-size: 12px; margin: 4px 0;">
-          <span>需: <b>{{ mat.required_qty }}</b> | 已备: <b>{{ mat.prepared_qty }}</b></span>
-          <span style="color: var(--pda-danger); font-weight: bold;" v-if="mat.required_qty - mat.prepared_qty > 0">
-              缺: {{ mat.required_qty - mat.prepared_qty }} {{ mat.unit }}
-            </span>
-        </div>
-
-        <!-- 触控大按钮组 -->
-        <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px;">
-          <button
-                  v-if="mat.status !== 'ready'"
-                  class="pda-btn pda-btn-success"
-                  @click="openPrepareModal(mat)"
-          >备齐</button>
-          <!--button
-                  v-if="mat.required_qty - mat.prepared_qty > 0"
-                  class="pda-btn pda-btn-danger"
-                  @click="openCallModal(mat)"
-          >叫料</button-->
-        </div>
-      </div>
-    </template>
-  </div>
-
-  <!-- 备齐确认弹窗 -->
-  <el-dialog v-model="prepareModalVisible" title="确认备齐" width="90%" center append-to-body>
-    <el-form label-position="top">
-      <el-form-item label="物料名称">
-        <el-input :value="prepareContext?.material_name" disabled />
-      </el-form-item>
-      <el-form-item label="本次备料数量">
-        <el-input-number v-model="prepareForm.qty" :min="1" style="width: 100%" size="large" />
-      </el-form-item>
-      <el-form-item label="备料员">
-        <el-input v-model="prepareForm.preparer" placeholder="输入备料员姓名" size="large" />
-      </el-form-item>
-    </el-form>
-    <template #footer>
-      <div style="display: flex; gap: 10px;">
-        <el-button style="flex: 1;" size="large" @click="prepareModalVisible = false">取消</el-button>
-        <el-button style="flex: 1;" type="success" size="large" @click="confirmPrepare">确认备齐</el-button>
-      </div>
-    </template>
-  </el-dialog>
+  <div class="home-footer">© MES Production System</div>
 </div>
 
 <script src="config.js"></script>
-<script src="app.js?v=1.2"></script>
+<script>
+  // 登录守卫
+  if (!requireAuth()) { /* 已由 handleAuthExpired 跳转 */ }
+  else {
+    // 渲染当前用户
+    const info = AuthStore.getUserInfo();
+    document.getElementById('userRealName').textContent = info?.realName || info?.username || '—';
+    document.getElementById('btnLogout').addEventListener('click', async () => {
+      if (!confirm('确认退出登录？')) return;
+      try { await authApi.logout(); } catch { /* ignore */ }
+      AuthStore.clear();
+      window.location.href = 'login.html';
+    });
+  }
+</script>
 </body>
 </html>

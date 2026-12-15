@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>检验录入 - MES</title>
+  <link rel="stylesheet" href="https://unpkg.com/element-plus/dist/index.css">
+  <link rel="stylesheet" href="../style.css?v=2.1">
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <script src="https://unpkg.com/element-plus"></script>
+  <style>
+    .check-page { background: #f2f3f5; }
+    .check-card-intro {
+      background: #f0f9ff;
+      border-left: 4px solid #3b82f6;
+      border-radius: 6px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .check-card-form {
+      background: #fff;
+      border-radius: 6px;
+      padding: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .check-field { margin-bottom: 14px; }
+    .check-field label {
+      display: block;
+      font-size: 13px;
+      color: #606266;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+    .check-field input {
+      width: 100%;
+      height: 44px;
+      border: 2px solid #409eff;
+      border-radius: 6px;
+      padding: 0 12px;
+      font-size: 16px;
+      font-weight: bold;
+      box-sizing: border-box;
+      outline: none;
+    }
+    .check-field input:focus { border-color: #67c23a; }
+    .check-row-2 { display: flex; gap: 10px; }
+    .check-row-2 .check-field { flex: 1; }
+    .check-live {
+      background: #fff7ed;
+      border-left: 4px solid #f59e0b;
+      border-radius: 6px;
+      padding: 12px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-around;
+      font-size: 14px;
+    }
+    .check-live b { font-size: 18px; }
+    .check-btn-group { display: flex; gap: 10px; }
+    .check-btn {
+      flex: 1;
+      height: 52px;
+      border-radius: 8px;
+      border: none;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .check-btn-submit { background: #67c23a; color: #fff; }
+    .check-btn-submit:disabled { background: #a0cfff; cursor: not-allowed; }
+    .check-btn-reset { background: #909399; color: #fff; }
+    .check-yield-good { color: #10b981; }
+    .check-yield-bad { color: #f56c6c; }
+  </style>
+</head>
+<body>
+<div id="app" class="pda-container check-page">
+  <!-- 顶部导航 -->
+  <div class="pda-tabs">
+    <a href="../index.html" class="pda-tab-btn" style="flex:0 0 auto; padding:12px 16px; color:#bfcbd9; text-decoration:none;">← 首页</a>
+    <div class="pda-tab-btn" style="flex:1; color:#fff; background:#67c23a;">检验录入</div>
+  </div>
+
+  <!-- 扫码框 -->
+  <div class="scan-bar">
+    <input
+      ref="scanInputRef"
+      v-model="scanCode"
+      class="scan-input"
+      placeholder="PDA 扫码自动填充任务单号..."
+      @keydown.enter="handleScan"
+    />
+    <el-button type="primary" @click="handleScan">解析</el-button>
+  </div>
+
+  <div class="pda-content">
+    <div class="check-card-intro">
+      <div style="font-weight: bold; font-size: 15px; color: #1e40af;">检验报告录入</div>
+      <div style="font-size: 12px; color: #606266; margin-top: 4px;">
+        输入生产任务单号 → 填写检验数量与不良数量 → 提交后自动累加 wage_pay_stat.defect_qty
+      </div>
+    </div>
+
+    <div class="check-card-form">
+      <div class="check-field">
+        <label>生产任务单号 *</label>
+        <input v-model="checkForm.taskNo" placeholder="扫描或手动输入任务单号" />
+      </div>
+
+      <div class="check-field">
+        <label>物料编码（可选）</label>
+        <input v-model="checkForm.materialCode" placeholder="空=整单检验" />
+      </div>
+
+      <div class="check-row-2">
+        <div class="check-field">
+          <label>检验数量 *</label>
+          <input v-model.number="checkForm.checkQty" type="number" min="0" step="1" placeholder="0" />
+        </div>
+        <div class="check-field">
+          <label>不良数量 *</label>
+          <input v-model.number="checkForm.defectQty" type="number" min="0" step="1" placeholder="0" style="color:#f56c6c;" />
+        </div>
+      </div>
+
+      <div class="check-field">
+        <label>检验员</label>
+        <input v-model="checkForm.checker" placeholder="可选" />
+      </div>
+
+      <div class="check-live">
+        <div>合格数量<br><b style="color:#10b981;">{{ checkQualified }}</b></div>
+        <div>良率<br><b :class="checkYieldRate >= 90 ? 'check-yield-good' : 'check-yield-bad'">{{ checkYieldRate.toFixed(2) }}%</b></div>
+      </div>
+
+      <div class="check-btn-group">
+        <button
+          class="check-btn check-btn-submit"
+          :disabled="checkSubmitting"
+          @click="submitCheckReport"
+        >{{ checkSubmitting ? '提交中...' : '提交检验报告' }}</button>
+        <button class="check-btn check-btn-reset" @click="resetCheckForm">重置</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../config.js"></script>
+<script src="check-report.js?v=2.1"></script>
+</body>
+</html>

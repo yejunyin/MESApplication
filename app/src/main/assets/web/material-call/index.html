@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>物料呼叫 - MES</title>
+  <link rel="stylesheet" href="https://unpkg.com/element-plus/dist/index.css">
+  <link rel="stylesheet" href="../style.css?v=2.1">
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <script src="https://unpkg.com/element-plus"></script>
+</head>
+<body>
+<div id="app" class="pda-container"
+     @touchstart="handleTouchStart"
+     @touchend="handleTouchEnd">
+
+  <!-- 顶部导航：返回 + Tab -->
+  <div class="pda-tabs">
+    <a href="../index.html" class="pda-tab-btn" style="flex:0 0 auto; padding:12px 16px; color:#bfcbd9; text-decoration:none;">← 首页</a>
+    <button class="pda-tab-btn" :class="{ active: activeView === 'tasks' }" @click="activeView = 'tasks'">
+      生产任务 ({{ pagedTasks.length }})
+    </button>
+    <button class="pda-tab-btn" :class="{ active: activeView === 'materials' }" @click="activeView = 'materials'">
+      备料明细
+    </button>
+  </div>
+
+  <!-- 顶部扫码输入框 -->
+  <div class="scan-bar">
+    <input
+      ref="scanInputRef"
+      v-model="scanCode"
+      class="scan-input"
+      placeholder="使用 PDA 扫码或手动输入..."
+      @keydown.enter="handleGlobalScan"
+    />
+    <el-button type="primary" @click="handleGlobalScan">解析</el-button>
+  </div>
+
+  <!-- 视图 1：生产任务列表 -->
+  <div v-if="activeView === 'tasks'" class="pda-content">
+    <div class="filter-bar">
+      <div class="native-select-wrapper">
+        <select v-model="filters.status" class="native-select" @change="loadFilteredTasks">
+          <option value="all">全部任务</option>
+          <option value="pending">待备料</option>
+          <option value="calling">缺料中</option>
+        </select>
+      </div>
+      <el-input
+        v-model="filters.search"
+        placeholder="搜索单号/产品"
+        clearable
+        style="flex: 1;"
+        @keydown.enter="loadFilteredTasks"
+      >
+        <template #prefix><i class="el-icon-search"></i></template>
+      </el-input>
+    </div>
+
+    <div
+      v-for="task in pagedTasks"
+      :key="task.id"
+      class="pda-card"
+      @click="goToTaskDetail(task.id)"
+    >
+      <div class="card-row">
+        <span class="card-title mono">{{ task.id }}</span>
+        <el-tag size="small" :type="priorityTagTypeByNum(task.schedulepriority)">
+          {{ priorityLabelByNum(task.schedulepriority) }}
+        </el-tag>
+      </div>
+      <div class="card-row" style="color: #606266; font-size: 14px; font-weight: 500;">
+        {{ task.product_name }}
+      </div>
+      <div class="card-row">
+        <span>数量: <b>{{ task.quantity }} </b></span>
+        <span>车间/线: {{ task.workshop || '-' }}/{{ task.line || '-' }}</span>
+      </div>
+      <div class="card-row" style="margin-top: 6px;">
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" :style="{ width: task.progress + '%', backgroundColor: progressColor(task.progress) }"></div>
+        </div>
+        <span class="mono" style="font-size: 12px;">{{ task.progress }}%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 视图 2：备料明细 -->
+  <div v-else-if="activeView === 'materials'" class="pda-content">
+    <div v-if="!taskDetail" class="empty-state" style="text-align: center; padding: 40px 0; color: #909399;">
+      请在上方选择任务或直接扫物料/工单条码
+    </div>
+
+    <template v-else>
+      <div class="pda-card" style="background: #eef5fe; border-left-color: #409eff;">
+        <div class="card-row">
+          <b style="font-size: 15px;">{{ taskDetail.product_name }}</b>
+        </div>
+        <div class="card-row" style="font-size: 12px; color: #606266;">
+          <span>单号: <span class="mono">{{ taskDetail.id }}</span></span>
+          <span>计划: {{ taskDetail.quantity }}{{ taskDetail.unit }}</span>
+        </div>
+      </div>
+
+      <div
+        v-for="mat in taskDetail.materials"
+        :key="mat.id"
+        class="pda-card"
+        :class="mat.status === 'ready' ? 'ready' : (mat.required_qty - mat.prepared_qty > 0 ? 'danger' : '')"
+      >
+        <div class="card-row">
+          <span class="mono" style="font-size: 14px; font-weight: bold;">{{ mat.material_code }}</span>
+          <el-tag size="small" :type="statusTagType(mat.status)">{{ statusLabel(mat.status) }}</el-tag>
+        </div>
+        <div class="card-row" style="font-size: 13px; font-weight: 500;">
+          {{ mat.material_name }}
+        </div>
+        <div class="card-row" style="font-size: 12px; margin: 4px 0;">
+          <span>需: <b>{{ mat.required_qty }}</b> | 已备: <b>{{ mat.prepared_qty }}</b></span>
+          <span style="color: var(--pda-danger); font-weight: bold;" v-if="mat.required_qty - mat.prepared_qty > 0">
+            缺: {{ mat.required_qty - mat.prepared_qty }} {{ mat.unit }}
+          </span>
+        </div>
+        <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px;">
+          <button
+            v-if="mat.status !== 'ready'"
+            class="pda-btn pda-btn-success"
+            @click="openPrepareModal(mat)"
+          >备齐</button>
+        </div>
+      </div>
+    </template>
+  </div>
+
+  <!-- 备齐确认弹窗 -->
+  <el-dialog v-model="prepareModalVisible" title="确认备齐" width="90%" center append-to-body>
+    <el-form label-position="top">
+      <el-form-item label="物料名称">
+        <el-input :value="prepareContext?.material_name" disabled />
+      </el-form-item>
+      <el-form-item label="本次备料数量">
+        <el-input-number v-model="prepareForm.qty" :min="1" style="width: 100%" size="large" />
+      </el-form-item>
+      <el-form-item label="备料员">
+        <el-input v-model="prepareForm.preparer" placeholder="输入备料员姓名" size="large" />
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <div style="display: flex; gap: 10px;">
+        <el-button style="flex: 1;" size="large" @click="prepareModalVisible = false">取消</el-button>
+        <el-button style="flex: 1;" type="success" size="large" @click="confirmPrepare">确认备齐</el-button>
+      </div>
+    </template>
+  </el-dialog>
+</div>
+
+<script src="../config.js"></script>
+<script src="material-call.js?v=2.1"></script>
+</body>
+</html>
