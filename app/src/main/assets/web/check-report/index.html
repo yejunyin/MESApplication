@@ -43,6 +43,9 @@
       outline: none;
     }
     .check-field input:focus { border-color: #67c23a; }
+    .check-field .el-select, .check-field .el-input {
+      width: 100%;
+    }
     .check-row-2 { display: flex; gap: 10px; }
     .check-row-2 .check-field { flex: 1; }
     .check-live {
@@ -94,22 +97,33 @@
   </div>
 
   <div class="pda-content">
-    <div class="check-card-intro">
-      <div style="font-weight: bold; font-size: 15px; color: #1e40af;">检验报告录入</div>
-      <div style="font-size: 12px; color: #606266; margin-top: 4px;">
-        输入生产任务单号 → 填写检验数量与不良数量 → 提交后自动累加 wage_pay_stat.defect_qty
-      </div>
-    </div>
-
     <div class="check-card-form">
       <div class="check-field">
         <label>生产任务单号 *</label>
-        <input v-model="checkForm.taskNo" placeholder="扫描或手动输入任务单号" />
+        <input v-model="checkForm.taskNo" placeholder="扫描或手动输入任务单号" @blur="handleTaskNoBlur" />
       </div>
 
       <div class="check-field">
-        <label>物料编码（可选）</label>
-        <input v-model="checkForm.materialCode" placeholder="空=整单检验" />
+        <label>物料编码（可选）
+          <span v-if="materialLoading" style="color:#409eff; font-size:12px; margin-left:6px;">加载中...</span>
+        </label>
+        <!-- 有候选物料时用 Element Plus 下拉选择 -->
+        <el-select
+          v-if="materialOptions.length > 0"
+          v-model="checkForm.materialCode"
+          placeholder="选择物料（留空=整单）"
+          clearable
+          filterable
+        >
+          <el-option
+            v-for="m in materialOptions"
+            :key="m.materialCode"
+            :label="m.materialName ? (m.materialCode + ' · ' + m.materialName) : m.materialCode"
+            :value="m.materialCode"
+          />
+        </el-select>
+        <!-- 没查到物料时降级为手动输入 -->
+        <input v-else v-model="checkForm.materialCode" placeholder="空=整单检验" />
       </div>
 
       <div class="check-row-2">
@@ -128,6 +142,11 @@
         <input v-model="checkForm.checker" placeholder="可选" />
       </div>
 
+      <div class="check-field">
+        <label>不良原因</label>
+        <input v-model="checkForm.remark" placeholder="可选" />
+      </div>
+
       <div class="check-live">
         <div>合格数量<br><b style="color:#10b981;">{{ checkQualified }}</b></div>
         <div>良率<br><b :class="checkYieldRate >= 90 ? 'check-yield-good' : 'check-yield-bad'">{{ checkYieldRate.toFixed(2) }}%</b></div>
@@ -143,9 +162,10 @@
       </div>
     </div>
   </div>
+
 </div>
 
 <script src="../config.js"></script>
-<script src="check-report.js?v=2.1"></script>
+<script src="check-report.js?v=2.2"></script>
 </body>
 </html>

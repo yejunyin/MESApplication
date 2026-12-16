@@ -1,10 +1,12 @@
-const { createApp, ref, computed, onMounted } = Vue;
+const { createApp, ref, computed, onMounted, nextTick } = Vue;
 
 const app = createApp({
   setup() {
     const scanCode = ref('');
     const scanInputRef = ref(null);
     const checkSubmitting = ref(false);
+    const materialLoading = ref(false);
+    const materialOptions = ref([]);  // [{materialCode, materialName, unit, processName}]
     const checkForm = ref({
       taskNo: '',
       materialCode: '',
@@ -26,6 +28,42 @@ const app = createApp({
       return (c - d) / c * 100;
     });
 
+    /** 按任务单号查物料并自动带出 / 下拉选择 */
+    const fetchMaterialsByTaskNo = async (taskNo) => {
+      const no = (taskNo || '').trim();
+      if (!no) {
+        materialOptions.value = [];
+        checkForm.value.materialCode = '';
+        return;
+      }
+      materialLoading.value = true;
+      try {
+        // fetchWithAuth 已解一层 body.data，直接就是数组
+        const list = (await checkReportApi.materials(no)) || [];
+        materialOptions.value = list;
+        if (list.length === 1) {
+          checkForm.value.materialCode = list[0].materialCode;
+        } else if (list.length > 1) {
+          // 多条：如果当前选中的 code 在列表中保留，否则清空让用户选
+          const current = checkForm.value.materialCode;
+          if (!current || !list.some(m => m.materialCode === current)) {
+            checkForm.value.materialCode = '';
+          }
+        } else {
+          // 查不到：清空，降级手动输入
+          checkForm.value.materialCode = '';
+        }
+      } catch (e) {
+        console.warn('查询物料失败:', e);
+      } finally {
+        materialLoading.value = false;
+      }
+    };
+
+    const handleTaskNoBlur = () => {
+      fetchMaterialsByTaskNo(checkForm.value.taskNo);
+    };
+
     const handleScan = () => {
       let code = scanCode.value.trim();
       if (!code) return;
@@ -36,6 +74,8 @@ const app = createApp({
       checkForm.value.taskNo = code;
       scanCode.value = '';
       ElementPlus.ElMessage.success('已填充任务单号');
+      // 扫码后自动查物料
+      fetchMaterialsByTaskNo(code);
     };
 
     const submitCheckReport = async () => {
@@ -66,10 +106,10 @@ const app = createApp({
 
     const resetCheckForm = () => {
       checkForm.value = { taskNo: '', materialCode: '', checkQty: 1, defectQty: 0, checker: AuthStore.getUserInfo()?.realName || '', remark: '' };
+      materialOptions.value = [];
     };
 
     onMounted(() => {
-      // 登录守卫
       if (!requireAuth()) return;
 
       window.onNativeScan = (code) => {
@@ -77,6 +117,7 @@ const app = createApp({
           console.log('检验页收到扫码:', code);
           ElementPlus.ElMessage.success('已填充任务单号: ' + code);
           checkForm.value.taskNo = code.trim();
+          fetchMaterialsByTaskNo(code.trim());
         }
       };
       window.onNativeBack = () => {
@@ -88,7 +129,8 @@ const app = createApp({
     return {
       scanCode, scanInputRef,
       checkForm, checkSubmitting, checkQualified, checkYieldRate,
-      handleScan, submitCheckReport, resetCheckForm
+      materialOptions, materialLoading,
+      handleScan, handleTaskNoBlur, submitCheckReport, resetCheckForm
     };
   }
 });

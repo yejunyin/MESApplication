@@ -90,12 +90,6 @@
       font-size: 24px;
       color: #c0c4cc;
     }
-    .home-footer {
-      text-align: center;
-      color: #c0c4cc;
-      font-size: 11px;
-      padding-top: 24px;
-    }
     .home-topbar {
       display: flex;
       justify-content: space-between;
@@ -155,7 +149,6 @@
     </a>
   </div>
 
-  <div class="home-footer">© MES Production System</div>
 </div>
 
 <script src="config.js"></script>
@@ -167,7 +160,13 @@
     const info = AuthStore.getUserInfo();
     document.getElementById('userRealName').textContent = info?.realName || info?.username || '—';
     document.getElementById('btnLogout').addEventListener('click', async () => {
-      if (!confirm('确认退出登录？')) return;
+      const ok = await UI.modal({
+        title: '确认退出登录',
+        message: '确定要退出当前账号吗？',
+        icon: '🚪',
+        confirmText: '退出登录',
+        bgColor: '#f56c6c',
+      });
       try { await authApi.logout(); } catch { /* ignore */ }
       AuthStore.clear();
       window.location.href = 'login.html';
